@@ -784,6 +784,18 @@ body.insession{overflow:hidden}body.insession #toast{bottom:96px}
 @media (max-width:520px){.sset{grid-template-columns:28px 1fr 1fr 56px 58px;gap:5px}.sset input{font-size:18px!important}.stop .danger{display:none}.srest{gap:6px;padding-left:14px}.srest span{display:none}}
 #wzone td.c-x input::placeholder{color:color-mix(in srgb,var(--ink) 28%,transparent)!important;font-style:italic}
 #wzone td.c-x input{font-size:13px;font-weight:600}
+/* block menu: colour swatches */
+.rpop .rsw{padding:8px 10px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:4px 0}
+.rswh{display:flex;align-items:center;gap:10px;font-size:13px;margin-bottom:8px}
+.rpop .swatches{display:grid;grid-template-columns:repeat(6,30px);gap:7px}
+.rpop .swatches button.swb{width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;padding:0!important;border-radius:50%!important;border:2px solid transparent!important;opacity:1!important}
+.rpop .swatches button.swb:hover{border-color:var(--ink)!important}
+.rpop .swatches button.swb.on{border-color:var(--card)!important;box-shadow:0 0 0 2px var(--ink)}
+.swc{width:30px;height:30px;border-radius:50%;overflow:hidden;cursor:pointer;position:relative;background:conic-gradient(red,#ff0,#0f0,#0ff,#00f,#f0f,red)}
+.swc input{position:absolute;inset:0;opacity:0!important;width:100%!important;height:100%!important;cursor:pointer}
+.rpop{min-width:250px}
+html.touch .rpop .swatches{grid-template-columns:repeat(4,42px);gap:10px}
+html.touch .rpop .swatches button.swb,html.touch .swc{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important}
 /* ILIAD print */
 .pv{--bg:#fff;--ink:#141414;--mut:#6f6b63;--rule:#d9d5cc;--soft:#f4f1ea;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
 .pv.dark{--bg:#0C0C0C;--ink:#F1EFEA;--mut:#8B8983;--rule:rgba(255,255,255,.14);--soft:#151514}
@@ -1920,6 +1932,7 @@ const ICON_P={
  web:'<circle cx="6" cy="12" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M8 11l8-4M8 13l8 4"/>',
  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',palette:'<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1" fill="currentColor"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/><circle cx="15.5" cy="10" r="1" fill="currentColor"/>'};
 const ic=n=>'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+(ICON_P[n]||'')+'</svg>';
+const SWATCHES=['#2f8fb3','#3f8f5a','#d98b1f','#b3452f','#7a4fb3','#b34f8a','#6b7f8f','#8a7a2f','#c9a66b','#2f5fb3','#2f9d95'];
 function viewWorkouts(){
   const w=curW();if(w)ui.wid=w.id;
   const sel=`<select id="wsel" style="max-width:260px">${S.workouts.map(x=>`<option value="${x.id}" ${w&&x.id===w.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`;
@@ -1954,7 +1967,7 @@ function viewWorkouts(){
           <div class="bopts"><label class="bl">Time<input class="bm" value="${esc(i.time)}"${auto} data-bf="${n}:time"></label>
           <select class="bf noprint" data-bf="${n}:fmt">${FMTS.map(([k,l])=>`<option value="${k}" ${f===k?'selected':''}>${l}</option>`).join('')}</select>${ff}</div>
           <span class="bctl noprint"><button data-bnotes="${n}" title="Block notes" aria-label="Block notes">${ic('pen')}${i.notes?'<i class="ndot"></i>':''}</button><button data-bcol="${n}" title="Collapse or expand" aria-label="Collapse or expand">${ic(i.collapsed?'chevr':'chevd')}</button><button data-bmv="${n}:-1" title="Move block up" aria-label="Move block up">${ic('up')}</button><button data-bmv="${n}:1" title="Move block down" aria-label="Move block down">${ic('down')}</button>
-            <details class="bmore"><summary title="More block actions" aria-label="More block actions">${ic('dots')}</summary><div class="rpop"><button data-btpl="${n}">${ic('star')} Save as template</button><button data-bdup="${n}">${ic('copy')} Duplicate block</button><label class="rcol">${ic('palette')} Colour <input type="color" class="bcol" value="${col}" data-bf="${n}:color" aria-label="Block colour"></label><button class="danger" data-bdel="${n}" title="Its exercises join the block above (Undo available)">${ic('x')} Remove block header</button></div></details></span></div>
+            <details class="bmore"><summary title="More block actions" aria-label="More block actions">${ic('dots')}</summary><div class="rpop"><button data-btpl="${n}">${ic('star')} Save as template</button><button data-bdup="${n}">${ic('copy')} Duplicate block</button><div class="rsw"><span class="rswh">${ic('palette')} Colour</span><div class="swatches">${SWATCHES.map(c=>`<button type="button" class="swb${c.toLowerCase()===String(col).toLowerCase()?' on':''}" style="background:${c}" data-bcolor="${n}:${c}" title="Use this colour" aria-label="Colour ${c}"></button>`).join('')}<label class="swc" title="Pick any colour"><input type="color" class="bcol" value="${col}" data-bf="${n}:color" aria-label="Custom block colour"></label></div></div><button data-bdel="${n}" title="Keeps the exercises. They join the block above (Undo available)">${ic('chevd')} Remove heading, keep exercises</button><button class="danger" data-bkill="${n}" title="Deletes the block and everything in it (Undo available)">${ic('x')} Delete block and exercises</button></div></details></span></div>
           ${i.notesOpen?`<textarea class="bn" data-bf="${n}:notes" placeholder="Block notes: format, cues, e.g. log your top set">${esc(i.notes)}</textarea>`
             :(noteLine?`<div class="npre" data-bnotes="${n}" title="Click to edit notes">${esc(noteLine)}</div>`:'')}</td></tr>${inBlk.length&&!i.collapsed?'<tr class="colhd noprint" style="--bc:'+col+'"><td><span></span><span></span><span class="l">Exercise</span><span>Sets</span><span>Reps</span><span>Rest</span><span class="l">Note</span><span></span></td></tr>':''}`;
       }
@@ -2279,6 +2292,8 @@ function viewWeb(){
 function webZoom(f){const W=ui.web,svg=$('#webSvg');if(!svg)return;const r=svg.getBoundingClientRect();webZoomAt(f,r.width/2,r.height/2);}
 function webZoomAt(f,px,py){const W=ui.web,ns=Math.max(.15,Math.min(3,W.sc*f)),k=ns/W.sc;W.tx=px-(px-W.tx)*k;W.ty=py-(py-W.ty)*k;W.sc=ns;webXf();}
 function extraClick(d,t,ev){
+  if(d.bcolor!==undefined){const [n,c]=d.bcolor.split(':');const b=curW().items[+n];if(b&&isBlk(b)){pushUndo('Changed block colour');b.color=c;save();render();}return true;}
+  if(d.bkill!==undefined){const it=curW().items,n=+d.bkill,b=it[n];if(b&&isBlk(b)){const e=blockEnd(it,n),c=e-n-1;pushUndo('Deleted block "'+(b.title||'Block')+'" and '+c+' exercise'+(c===1?'':'s'));if(ui.activeBlock===b.k)ui.activeBlock=null;it.splice(n,e-n);ui.sel.clear();ui.swap=null;ui.drawer=null;save();render();}return true;}
   if(d.ses!==undefined){sesClick(d.ses);return true;}
   if(d.hist!==undefined){const [a,id]=d.hist.split(':');if(a==='open')ui.hopen=ui.hopen===id?null:id;else if(a==='del'){pushUndo('Deleted a logged session');S.logs=S.logs.filter(l=>l.id!==id);save();}render();return true;}
   if(d.unit){S.meta.unit=d.unit;ui.colsOpen=true;save();render();return true;}
@@ -2939,13 +2954,13 @@ document.addEventListener('visibilitychange',()=>{if(SES&&document.getElementByI
 
 /* ---------- events ---------- */
 document.addEventListener('click',ev=>{
-  const t=ev.target.closest('[data-ses],[data-hist],[data-unit],[data-pgopen],[data-pggo],[data-pgmode],[data-rmsave],[data-rmuse],[data-fav],[data-sblist],[data-sbfilt],[data-sbfdel],[data-sbfsave],[data-libview],[data-lw],[data-lwt],[data-lwgo],[data-lwadd],[data-filt],[data-movetool],[data-mtgo],[data-wk],[data-attn],[data-tour],[data-syncload],[data-syncdismiss],[data-info],[data-drawer],[data-dclose],[data-dup],[data-bdup],[data-qapick],[data-copyfrom],[data-cfgo],[data-keys],[data-bulkapply],[data-bulkp],[data-bulkdup],[data-bulkdel],[data-bulkclear],[data-undo],[data-grpedit],[data-sbopen],[data-sbclose],[data-btpl],[data-tplins],[data-tplren],[data-tpldel],[data-sbtab],[data-newsb],[data-newq],[data-webc],[data-webz],[data-webd],[data-webr],[data-webk],[data-webopen],[data-webadd],[data-tab],[data-pro],[data-printgo],[data-bact],[data-ract],[data-bnotes],[data-bsuper],[data-bnew],[data-bgroup],[data-bcol],[data-bmv],[data-bdel],[data-sbtrait],[data-sbby],[data-sbgrp],[data-sbmore],[data-sbmode],[data-sbclear],[data-by],[data-trait],[data-open],[data-new],[data-ttog],[data-unlink],[data-exsave],[data-exdel],[data-mclose],[data-tadd],[data-tdel],[data-wsel],[data-wnew],[data-wdup],[data-wdel],[data-wprint],[data-add],[data-swap],[data-doswap],[data-mv],[data-rm],[data-ovclose],[data-pickadd]');
+  const t=ev.target.closest('[data-bcolor],[data-bkill],[data-ses],[data-hist],[data-unit],[data-pgopen],[data-pggo],[data-pgmode],[data-rmsave],[data-rmuse],[data-fav],[data-sblist],[data-sbfilt],[data-sbfdel],[data-sbfsave],[data-libview],[data-lw],[data-lwt],[data-lwgo],[data-lwadd],[data-filt],[data-movetool],[data-mtgo],[data-wk],[data-attn],[data-tour],[data-syncload],[data-syncdismiss],[data-info],[data-drawer],[data-dclose],[data-dup],[data-bdup],[data-qapick],[data-copyfrom],[data-cfgo],[data-keys],[data-bulkapply],[data-bulkp],[data-bulkdup],[data-bulkdel],[data-bulkclear],[data-undo],[data-grpedit],[data-sbopen],[data-sbclose],[data-btpl],[data-tplins],[data-tplren],[data-tpldel],[data-sbtab],[data-newsb],[data-newq],[data-webc],[data-webz],[data-webd],[data-webr],[data-webk],[data-webopen],[data-webadd],[data-tab],[data-pro],[data-printgo],[data-bact],[data-ract],[data-bnotes],[data-bsuper],[data-bnew],[data-bgroup],[data-bcol],[data-bmv],[data-bdel],[data-sbtrait],[data-sbby],[data-sbgrp],[data-sbmore],[data-sbmode],[data-sbclear],[data-by],[data-trait],[data-open],[data-new],[data-ttog],[data-unlink],[data-exsave],[data-exdel],[data-mclose],[data-tadd],[data-tdel],[data-wsel],[data-wnew],[data-wdup],[data-wdel],[data-wprint],[data-add],[data-swap],[data-doswap],[data-mv],[data-rm],[data-ovclose],[data-pickadd]');
   if(!t)return;const d=t.dataset;
   if(extraClick(d,t,ev))return;
   if(d.ovclose!==undefined){if(ev.target===t)closeModal();return;}
   if(d.pro!==undefined){const[k,v]=d.pro.split(':');ui.pr[k]=k==='cols'?+v:(v==='t'?!ui.pr[k]:v);try{localStorage.setItem('wp_print',JSON.stringify(ui.pr));}catch(e){}showPrintDialog();}
   else if(d.printgo!==undefined){doPrint();}
-  else if(d.bact!==undefined){if(ev.target.closest('input,textarea,select,label'))return;ui.activeBlock=curW().items[+d.bact].k;render();}
+  else if(d.bact!==undefined){if(ev.target.closest('input,textarea,select,label,details,button'))return;ui.activeBlock=curW().items[+d.bact].k;render();}
   else if(d.ract!==undefined){const it=curW().items,bi=blockOf(it,+d.ract);ui.activeBlock=bi>=0?it[bi].k:null;render();}
   else if(d.bnotes!==undefined){const b=curW().items[+d.bnotes];b.notesOpen=!b.notesOpen;save();render();}
   else if(d.bsuper!==undefined){makeSuperset();render();}
