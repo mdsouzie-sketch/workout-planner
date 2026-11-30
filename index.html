@@ -809,6 +809,27 @@ html.touch .rpop .swatches button.swb,html.touch .swc{width:42px!important;heigh
 .pv-ch{letter-spacing:.2em}
 .pv-g{font-weight:500;letter-spacing:.06em}
 .pv-n b{font-weight:600}
+/* ===== two-column print layout ===== */
+.pv.c2 .pv-page{padding:11mm 12mm;box-sizing:border-box}
+.pv.c2 .pv-page+.pv-page{break-before:page}
+.pv.c2 .pv-head{margin-bottom:5mm;padding-bottom:3.5mm}
+.pv.c2 .pv-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:6mm;align-items:start}
+.pv.c2 .pv-col{min-width:0;display:flex;flex-direction:column;gap:calc(5mm + var(--bg,0mm))}
+.pv.c2 .pv-card{border:.3mm solid var(--rule);border-radius:2.8mm;overflow:hidden;break-inside:avoid}
+.pv.c2 .pv-bh{border:0;border-left:1.5mm solid var(--bc);border-bottom:.3mm solid var(--rule);border-radius:0;background:color-mix(in srgb,var(--bc) 15%,var(--bg));padding:2.6mm 3mm 2.6mm 2.4mm;gap:2mm;flex-wrap:nowrap}
+.pv.c2 .pv-num{width:6.4mm;height:6.4mm;border-radius:50%;background:var(--bc);color:#fff;font-size:9pt;font-weight:700}
+.pv.c2 .pv-bt{font-size:12.5pt;font-weight:700;min-width:0;flex:1 1 0;line-height:1.2}
+.pv.c2 .pv-pill{background:var(--bg);font-size:6.3pt;padding:.7mm 2mm}
+.pv.c2 .pv-notes{padding:2mm 3mm 1.8mm 4mm;font-size:8pt;line-height:1.4;border-bottom:.2mm solid var(--rule);font-style:italic}
+.pv.c2 .pv-card .pv-row{display:grid;grid-template-columns:7mm minmax(0,1fr) auto;column-gap:2.4mm;align-items:center;padding:calc(2.1mm + var(--rp,0mm)) 3mm calc(2.1mm + var(--rp,0mm)) 3.4mm;border-bottom:.2mm solid var(--rule)}
+.pv.c2 .pv-card .pv-row:last-child{border-bottom:0}
+.pv.c2 .pv-g{padding:0;font-size:8.5pt;font-weight:700}
+.pv.c2 .pv-n b{font-size:10.5pt;font-weight:600;line-height:1.25}
+.pv.c2 .pv-n small{margin-top:.5mm}
+.pv.c2 .pv-r2{text-align:right;max-width:30mm}
+.pv.c2 .pv-r2 .pv-rx{display:block;font-size:12pt;font-weight:700;white-space:nowrap}
+.pv.c2 .pv-r2 .pv-rs{display:block;font-size:7.5pt;color:var(--mut);margin-top:.4mm;line-height:1.25}
+.pvprev .pv.c2 .pv-page+.pv-page{border-top:2px dashed var(--mut)}
 </style>
 </head>
 <body>
@@ -2030,7 +2051,7 @@ function fitZoom(w,o){
   _fit={z:Math.round(best*100)/100,pages:pages(best)};host.remove();return _fit.z;
 }
 function printHtml(w,o){
-  const zf=o._z!==undefined?o._z:fitZoom(w,o);
+  const two=o.cols===2,zf=two?1:(o._z!==undefined?o._z:fitZoom(w,o)),cards=[];
   const items=wItems(w),secs=[];let cur={blk:null,rows:[]};secs.push(cur);
   items.forEach(i=>{if(isBlk(i)){cur={blk:i,rows:[]};secs.push(cur);}else if(exById(i.ex))cur.rows.push(i);});
   const coach=o.mode==='coach';const log=o.log&&o.cols===1&&!coach;let bn=0,totalSets=0,nEx=0,totalMin=0;
@@ -2044,11 +2065,59 @@ function printHtml(w,o){
       const tags=o.tags?e.traits.map(id=>trById(id)).filter(Boolean).map(t=>t.name).join(' \u00b7 '):'';
       return `<div class="pv-row"><span class="pv-g">${esc(g)}</span><div class="pv-n"><b>${esc(e.name)}</b>${tags?`<small>${esc(tags)}</small>`:''}${xText(w,i)?`<small class="pv-x">${esc(xText(w,i))}</small>`:''}${coach&&e.cues?`<em class="cue">${esc(e.cues)}</em>`:''}${o.notes&&i.note?`<em>${esc(i.note)}</em>`:''}</div><span class="pv-rx">${esc(i.sets)} \u00d7 ${esc(i.reps)}</span><span class="pv-rs">${esc(i.rest)}</span>${log?(o.mode==='athlete'?`<span class="pv-boxes">${Array.from({length:Math.min(+i.sets||0,8)},()=>'<i></i>').join('')}</span>`:'<span class="pv-log"></span>'):''}</div>`;}).join('');
     const chead=`<div class="pv-ch"><span></span><span>Exercise</span><span>Sets \u00d7 reps</span><span>Rest</span>${log?'<span>Log</span>':''}</div>`;
+    if(two){const rows2=sc.rows.map((i,n)=>{const e=exById(i.ex),g=(i.grp||'').trim().toUpperCase()||(letter?letter+(n+1):'');
+        const tags=o.tags?e.traits.map(id=>trById(id)).filter(Boolean).map(t=>t.name).join(' \u00b7 '):'',rest=String(i.rest||'').trim();
+        return `<div class="pv-row"><span class="pv-g">${esc(g)}</span><div class="pv-n"><b>${esc(e.name)}</b>${tags?`<small>${esc(tags)}</small>`:''}${xText(w,i)?`<small class="pv-x">${esc(xText(w,i))}</small>`:''}${coach&&e.cues?`<em class="cue">${esc(e.cues)}</em>`:''}${o.notes&&i.note?`<em>${esc(i.note)}</em>`:''}</div><div class="pv-r2"><span class="pv-rx">${esc(i.sets)} \u00d7 ${esc(i.reps)}</span>${rest?`<span class="pv-rs">${/rest/i.test(rest)?'':'Rest '}${esc(rest)}</span>`:''}</div></div>`;}).join('');
+      const html=`<section class="pv-card" style="--bc:${col}">${head}${rows2}</section>`;cards.push({html,rows:sc.rows.length});return html;}
     return `<section class="pv-blk" style="--bc:${col}">${head}${rows?chead+rows:''}</section>`;}).join('');
   const mins=Math.round(totalMin*10)/10;
+  const headHtml=`<div class="pv-head"><div><div class="pv-brand">Exercise Library</div><h1>${esc(w.name)}</h1></div><div class="pv-sum"><b>${nEx}</b> exercises \u00b7 <b>${totalSets}</b> sets \u00b7 <b>${bn}</b> blocks${mins?` \u00b7 <b>${mins}</b> min`:''}</div></div>`;
+  if(two)return layout2(o,`pv ${o.theme==='dark'?'dark':''} c2`,headHtml,cards);
   return `<div class="pv ${o.theme==='dark'?'dark':''} c${o.cols}${log?' withlog':''}"><table class="pv-wrap"><thead><tr><td><div class="pv-sp"></div></td></tr></thead><tbody><tr><td><div class="pv-z" style="zoom:${zf}">
     <div class="pv-head"><div><div class="pv-brand">Exercise Library</div><h1>${esc(w.name)}</h1></div><div class="pv-sum"><b>${nEx}</b> exercises \u00b7 <b>${totalSets}</b> sets \u00b7 <b>${bn}</b> blocks${mins?` \u00b7 <b>${mins}</b> min`:''}</div></div>
     <div class="pv-blocks">${body}</div></div></td></tr></tbody><tfoot><tr><td><div class="pv-sp"></div></td></tr></tfoot></table></div>`;
+}
+/* two-column layout: the app places the columns itself so they stay balanced, fill the page and keep each block whole */
+function print2Doc(cls,pages,z){
+  return `<div class="${cls}">`+pages.map((p,k)=>`<section class="pv-page"><div class="pv-z" style="zoom:${z}">${k===0?p.head:''}<div class="pv-cols">${p.cols.map(c=>`<div class="pv-col"${c.style?` style="${c.style}"`:''}>${c.cards.map(x=>x.html).join('')}</div>`).join('')}</div></div></section>`).join('')+'</div>';
+}
+function layout2(o,cls,head,cards){
+  const [W,H]=paperMM(o),mm=96/25.4,cap=(H-22)*mm*.975,n=cards.length;
+  const host=document.createElement('div');host.style.cssText='position:fixed;left:-99999px;top:0;visibility:hidden;width:'+W+'mm';
+  host.innerHTML=print2Doc(cls,[{head,cols:[{cards},{cards:[]}]}],1);document.body.appendChild(host);
+  const zEl=host.querySelector('.pv-z'),headEl=host.querySelector('.pv-head'),els=[...host.querySelectorAll('.pv-card')];
+  const measure=z=>{zEl.style.zoom=z;return {z,gap:5*mm*z,head:headEl.getBoundingClientRect().height+5*mm*z,h:els.map(e=>e.getBoundingClientRect().height)};};
+  const colH=(m,a,b)=>{let t=0;for(let i=a;i<b;i++)t+=m.h[i];return t+Math.max(0,b-a-1)*m.gap;};
+  const bestSplit=(m,a,b)=>{let best={k:b,max:colH(m,a,b)};for(let k=a+1;k<b;k++){const x=Math.max(colH(m,a,k),colH(m,k,b));if(x<best.max-.5||(Math.abs(x-best.max)<=.5&&colH(m,a,k)>=colH(m,k,b)))best={k,max:x};}return best;};
+  const portrait=o.orient==='portrait',zMax=portrait?1.3:1.25,zMin=portrait?.4:.72;
+  let pick=null;
+  for(let z=zMax;n&&z>=zMin-.001;z-=.02){const zz=Math.round(z*100)/100,m=measure(zz),sp=bestSplit(m,0,n);if(m.head+sp.max<=cap){pick={m,sp};break;}}
+  // share spare height out as row padding, then block spacing, so both columns finish level
+  const spread=(m,list,height,target,maxPad,maxGap)=>{const rows=list.reduce((t,c)=>t+c.rows,0),slack=Math.max(0,target-height);if(!rows||!slack)return '';
+    const rp=Math.min(maxPad,slack/(2*rows)/mm/m.z),left=slack-rp*2*rows*mm*m.z,bg=list.length>1?Math.min(maxGap,left/(list.length-1)/mm/m.z):0;
+    return `--rp:${(rp*.96).toFixed(2)}mm;--bg:${(bg*.96).toFixed(2)}mm`;};
+  let pages,z;
+  if(pick||!n){
+    if(!pick){pick={m:measure(1),sp:{k:0,max:0}};}
+    const m=pick.m,k=pick.sp.k,avail=cap-m.head,L=cards.slice(0,k),R=cards.slice(k),hl=colH(m,0,k),hr=colH(m,k,n),tall=Math.max(hl,hr);
+    const tallRows=(hl>=hr?L:R).reduce((t,c)=>t+c.rows,0),target=Math.min(avail,tall+tallRows*2*3.2*mm*m.z);
+    // keep row spacing nearly the same in both columns; the shorter column makes up the rest between its blocks
+    const tallPad=Math.min(3.6,Math.max(0,target-tall)/(2*(tallRows||1))/mm/m.z),pad=h=>h===tall?tallPad:tallPad+2.4,gapMax=h=>h===tall?4:5;
+    z=m.z;pages=[{head,cols:[{cards:L,style:spread(m,L,hl,target,pad(hl),gapMax(hl))},{cards:R,style:spread(m,R,hr,target,pad(hr),gapMax(hr))}]}];
+  }else{
+    // longer workouts: keep text readable and use the largest size that needs the fewest pages
+    const pack=m=>{const out=[];let i=0,p=0;
+      while(i<n){const avail=cap-(p===0?m.head:0),rest=bestSplit(m,i,n);
+        if(rest.max<=avail){out.push({head,cols:[[i,rest.k],[rest.k,n]]});break;}
+        const cols=[];for(let c=0;c<2;c++){let a=i;while(i<n&&(i===a||colH(m,a,i+1)<=avail))i++;cols.push([a,i]);}
+        out.push({head,cols});p++;}
+      return out;};
+    let m=null;for(const zz of [.94,.9,.86,.82,.78,.74,.72]){const mm2=measure(zz),pk=pack(mm2);if(!pages||pk.length<pages.length){pages=pk;m=mm2;}}
+    z=m.z;measure(z);
+    pages=pages.map((pg,pi)=>{const avail=cap-(pi===0?m.head:0);return {head:pg.head,cols:pg.cols.map(([a,b])=>{const list=cards.slice(a,b),h=colH(m,a,b);return {cards:list,style:h>avail*.5?spread(m,list,h,avail,h>avail*.75?1.8:3,5):''};})};});
+  }
+  host.remove();_fit={z,pages:pages.length};
+  return print2Doc(cls,pages,z);
 }
 function showPrintDialog(){
   const w=curW();if(!w)return;const o=ui.pr;const ph=printHtml(w,o);const fn=fitNote(o);
