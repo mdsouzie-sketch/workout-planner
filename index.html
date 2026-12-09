@@ -2123,7 +2123,7 @@ function showPrintDialog(){
   const w=curW();if(!w)return;const o=ui.pr;const ph=printHtml(w,o);const fn=fitNote(o);
   const seg=(k,opts)=>`<div class="prseg">${opts.map(([v,l])=>`<button data-pro="${k}:${v}" class="${String(o[k])===String(v)?'on':''}">${l}</button>`).join('')}</div>`;
   const tog=(k,l,dis)=>`<button class="prtog ${o[k]&&!dis?'on':''}" data-pro="${k}:t" ${dis?'disabled':''}><span>${l}</span><i></i></button>`;
-  $('#modalHost').innerHTML=`<div class="ov" data-ovclose><div class="modal prmodal"><h2>Print workout</h2>
+  $('#modalHost').innerHTML=`<div class="ov" data-ovclose><div class="modal prmodal"><h2>Print or save workout</h2>
     <div class="prgrid"><div class="propts">
       <div class="sec-h">Sheet</div>${seg('mode',[['athlete','Athlete'],['coach','Coach']])}
       <div class="sec-h">Theme</div>${seg('theme',[['light','Light'],['dark','Dark']])}
@@ -2132,7 +2132,7 @@ function showPrintDialog(){
       <div class="sec-h">Show</div>${tog('tags','Trait tags')}${tog('notes','Notes')}${tog('log','Set boxes to log'+(o.cols===2?' (1 column only)':''),o.cols===2||o.mode==='coach')}
       <p class="meta" style="margin-top:12px">In the browser's print window turn on Background graphics so colours and the dark theme print.${document.documentElement.classList.contains('touch')?' On iPad: tap Print, then pinch outward on the preview to open it as a PDF, and use Share to save or send it.':''}</p>
     </div><div><div class="prprev"><div class="pvprev ${o.orient==='landscape'?'land':''}" style="width:${paperMM(o)[0]}mm">${ph}</div></div><div class="meta prnote${_fit.z<.6?' warn':''}">${esc(fn)}</div></div></div>
-    <div class="foot"><button data-mclose>Cancel</button><button class="pri" data-printgo>Print</button></div></div></div>`;
+    <div class="foot"><button data-mclose>Cancel</button><button data-printimg>Save image</button><button class="pri" data-printgo>Print</button></div></div></div>`;
 }
 function doPrint(){
   const w=curW();if(!w)return;const o=ui.pr;
@@ -2143,6 +2143,46 @@ function doPrint(){
   closeModal();setTimeout(()=>window.print(),80);
 }
 window.addEventListener('afterprint',()=>{document.documentElement.classList.remove('pdark');const pv=document.getElementById('printView');if(pv)pv.innerHTML='';});
+
+/* ---------- save as image: draws the same sheet as Print into a PNG, honouring the dialog options ---------- */
+async function workoutPng(w,o){
+  const mm=96/25.4,width=Math.round(paperMM(o)[0]*mm),html=printHtml(w,o);
+  const host=document.createElement('div');host.style.cssText='position:fixed;left:-99999px;top:0;width:'+width+'px';
+  host.innerHTML=html;document.body.appendChild(host);
+  let svg,height;
+  try{
+    height=Math.ceil(host.getBoundingClientRect().height)+2;
+    const box=document.createElement('div');box.style.cssText='width:'+width+'px;height:'+height+'px';
+    box.style.background=getComputedStyle(host.firstElementChild).backgroundColor;
+    const st=document.createElement('style');
+    st.textContent=[...document.styleSheets].map(sh=>{try{return [...sh.cssRules].filter(r=>!r.cssText.startsWith('@import')).map(r=>r.cssText).join('\n');}catch(e){return '';}}).join('\n');
+    box.appendChild(st);while(host.firstChild)box.appendChild(host.firstChild);
+    const xml=new XMLSerializer().serializeToString(box).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');
+    svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><foreignObject width="100%" height="100%">${xml}</foreignObject></svg>`;
+  }finally{host.remove();}
+  const img=new Image();
+  await new Promise((ok,bad)=>{img.onload=ok;img.onerror=()=>bad(new Error('render failed'));img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);});
+  const k=Math.min(2.5,Math.sqrt(16e6/(width*height))); // iOS caps canvas size
+  const c=document.createElement('canvas');c.width=Math.floor(width*k);c.height=Math.floor(height*k);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  return new Promise((ok,bad)=>c.toBlob(b=>b?ok(b):bad(new Error('no image')),'image/png'));
+}
+async function saveImage(){
+  const w=curW();if(!w)return;
+  const name=(String(w.name||'workout').replace(/[^\p{L}\p{N} ._-]+/gu,' ').replace(/\s+/g,' ').trim()||'workout')+'.png';
+  try{
+    const blob=await workoutPng(w,ui.pr);
+    // phones and tablets: the share sheet offers Save Image / Photos
+    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare){
+      const file=new File([blob],name,{type:'image/png'});
+      if(navigator.canShare({files:[file]})){
+        try{await navigator.share({files:[file]});return;}catch(e){if(e.name==='AbortError')return;}
+      }
+    }
+    const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+    toast('Image saved',false);
+  }catch(e){console.error(e);toast('Could not create the image in this browser. Use Print instead.',false);}
+}
 
 /* ---------- exercise modal ---------- */
 let D=null; // draft
@@ -3023,12 +3063,13 @@ document.addEventListener('visibilitychange',()=>{if(SES&&document.getElementByI
 
 /* ---------- events ---------- */
 document.addEventListener('click',ev=>{
-  const t=ev.target.closest('[data-bcolor],[data-bkill],[data-ses],[data-hist],[data-unit],[data-pgopen],[data-pggo],[data-pgmode],[data-rmsave],[data-rmuse],[data-fav],[data-sblist],[data-sbfilt],[data-sbfdel],[data-sbfsave],[data-libview],[data-lw],[data-lwt],[data-lwgo],[data-lwadd],[data-filt],[data-movetool],[data-mtgo],[data-wk],[data-attn],[data-tour],[data-syncload],[data-syncdismiss],[data-info],[data-drawer],[data-dclose],[data-dup],[data-bdup],[data-qapick],[data-copyfrom],[data-cfgo],[data-keys],[data-bulkapply],[data-bulkp],[data-bulkdup],[data-bulkdel],[data-bulkclear],[data-undo],[data-grpedit],[data-sbopen],[data-sbclose],[data-btpl],[data-tplins],[data-tplren],[data-tpldel],[data-sbtab],[data-newsb],[data-newq],[data-webc],[data-webz],[data-webd],[data-webr],[data-webk],[data-webopen],[data-webadd],[data-tab],[data-pro],[data-printgo],[data-bact],[data-ract],[data-bnotes],[data-bsuper],[data-bnew],[data-bgroup],[data-bcol],[data-bmv],[data-bdel],[data-sbtrait],[data-sbby],[data-sbgrp],[data-sbmore],[data-sbmode],[data-sbclear],[data-by],[data-trait],[data-open],[data-new],[data-ttog],[data-unlink],[data-exsave],[data-exdel],[data-mclose],[data-tadd],[data-tdel],[data-wsel],[data-wnew],[data-wdup],[data-wdel],[data-wprint],[data-add],[data-swap],[data-doswap],[data-mv],[data-rm],[data-ovclose],[data-pickadd]');
+  const t=ev.target.closest('[data-bcolor],[data-bkill],[data-ses],[data-hist],[data-unit],[data-pgopen],[data-pggo],[data-printimg],[data-pgmode],[data-rmsave],[data-rmuse],[data-fav],[data-sblist],[data-sbfilt],[data-sbfdel],[data-sbfsave],[data-libview],[data-lw],[data-lwt],[data-lwgo],[data-lwadd],[data-filt],[data-movetool],[data-mtgo],[data-wk],[data-attn],[data-tour],[data-syncload],[data-syncdismiss],[data-info],[data-drawer],[data-dclose],[data-dup],[data-bdup],[data-qapick],[data-copyfrom],[data-cfgo],[data-keys],[data-bulkapply],[data-bulkp],[data-bulkdup],[data-bulkdel],[data-bulkclear],[data-undo],[data-grpedit],[data-sbopen],[data-sbclose],[data-btpl],[data-tplins],[data-tplren],[data-tpldel],[data-sbtab],[data-newsb],[data-newq],[data-webc],[data-webz],[data-webd],[data-webr],[data-webk],[data-webopen],[data-webadd],[data-tab],[data-pro],[data-printgo],[data-bact],[data-ract],[data-bnotes],[data-bsuper],[data-bnew],[data-bgroup],[data-bcol],[data-bmv],[data-bdel],[data-sbtrait],[data-sbby],[data-sbgrp],[data-sbmore],[data-sbmode],[data-sbclear],[data-by],[data-trait],[data-open],[data-new],[data-ttog],[data-unlink],[data-exsave],[data-exdel],[data-mclose],[data-tadd],[data-tdel],[data-wsel],[data-wnew],[data-wdup],[data-wdel],[data-wprint],[data-add],[data-swap],[data-doswap],[data-mv],[data-rm],[data-ovclose],[data-pickadd]');
   if(!t)return;const d=t.dataset;
   if(extraClick(d,t,ev))return;
   if(d.ovclose!==undefined){if(ev.target===t)closeModal();return;}
   if(d.pro!==undefined){const[k,v]=d.pro.split(':');ui.pr[k]=k==='cols'?+v:(v==='t'?!ui.pr[k]:v);try{localStorage.setItem('wp_print',JSON.stringify(ui.pr));}catch(e){}showPrintDialog();}
   else if(d.printgo!==undefined){doPrint();}
+  else if(d.printimg!==undefined){saveImage();}
   else if(d.bact!==undefined){if(ev.target.closest('input,textarea,select,label,details,button'))return;ui.activeBlock=curW().items[+d.bact].k;render();}
   else if(d.ract!==undefined){const it=curW().items,bi=blockOf(it,+d.ract);ui.activeBlock=bi>=0?it[bi].k:null;render();}
   else if(d.bnotes!==undefined){const b=curW().items[+d.bnotes];b.notesOpen=!b.notesOpen;save();render();}
