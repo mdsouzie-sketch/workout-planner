@@ -485,14 +485,14 @@ tr.blk:hover .bcol,tr.blk.act .bcol,.bctl .bcol:focus{opacity:1}
 #wzone input.bm{width:92px}#wzone input.bff{width:62px}.bopts{gap:6px}.bopts select.bf{padding:5px 8px}
 @container (max-width:760px){.bh1{flex-wrap:wrap}.btw{flex-basis:60%}.bopts{order:5;flex-basis:100%}}
 /* compact rows: single line with a column strip per block */
-#wzone tr.xr{grid-template-columns:64px 0px minmax(0,1.3fr) 56px 70px 84px minmax(0,1fr) 146px;grid-template-areas:"gc num nm sets reps rest note act";gap:0 8px;margin:0;padding:6px 8px 6px 0;border-radius:0;background:none;box-shadow:inset 3px 0 0 var(--g,transparent);border-bottom:1px solid var(--rule)}
+#wzone tr.xr{grid-template-columns:64px 0px minmax(0,1.3fr) 56px 70px 84px minmax(0,1fr) 176px;grid-template-areas:"gc num nm sets reps rest note act";gap:0 8px;margin:0;padding:6px 8px 6px 0;border-radius:0;background:none;box-shadow:inset 3px 0 0 var(--g,transparent);border-bottom:1px solid var(--rule)}
 #wzone tr.xr:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
 #wzone tr.xr td.nm>div{display:inline}
 #wzone tr.xr td.nm b{font-size:14px}
 #wzone tr.xr td.nm>div .chip:nth-child(n+2){display:none}
 #wzone td[data-l]::before{display:none}
 #wzone tr.colhd{display:block}
-#wzone tr.colhd td{display:grid;grid-template-columns:64px 0px minmax(0,1.3fr) 56px 70px 84px minmax(0,1fr) 146px;gap:0 8px;padding:8px 8px 2px 0!important;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-align:center;background:none!important}
+#wzone tr.colhd td{display:grid;grid-template-columns:64px 0px minmax(0,1.3fr) 56px 70px 84px minmax(0,1fr) 176px;gap:0 8px;padding:8px 8px 2px 0!important;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-align:center;background:none!important}
 #wzone tr.colhd td .l{text-align:left}
 #wzone tr.blk{margin-top:18px}
 @container (max-width:819px){
@@ -830,6 +830,32 @@ html.touch .rpop .swatches button.swb,html.touch .swc{width:42px!important;heigh
 .pv.c2 .pv-r2 .pv-rx{display:block;font-size:12pt;font-weight:700;white-space:nowrap}
 .pv.c2 .pv-r2 .pv-rs{display:block;font-size:7.5pt;color:var(--mut);margin-top:.4mm;line-height:1.25}
 .pvprev .pv.c2 .pv-page+.pv-page{border-top:2px dashed var(--mut)}
+
+/* options under an exercise slot */
+#wzone tr.altr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0;padding:4px 8px 4px 72px;border-bottom:1px solid var(--rule);box-shadow:inset 3px 0 0 var(--g,transparent);background:color-mix(in srgb,var(--ink) 3%,transparent)}
+#wzone tr.altr td{display:block;padding:0!important;background:none!important;border:0!important;min-width:0}
+#wzone tr.altr td.a-nm{flex:1 1 240px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#wzone tr.altr td.a-nm b{font-size:13.5px;font-weight:550;cursor:pointer}
+#wzone tr.altr .a-arrow{color:var(--muted);margin-left:14px}
+#wzone tr.altr td.a-reps input{width:76px}
+#wzone tr.altr td.a-note{flex:1 1 150px}
+#wzone tr.altr td.a-note input{width:100%}#wzone tr.altr td.a-reps input,#wzone tr.altr td.a-note input{text-align:left}
+#wzone tr.altr td.a-act{display:flex;gap:0;opacity:.45}
+#wzone tr.altr:hover td.a-act{opacity:1}
+#wzone tr.altr td.a-act button{background:transparent;padding:4px 8px;border-radius:8px}
+#wzone tr.altr td.a-act button.danger{color:#d0443a}
+.a-tag{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:650;padding:1px 7px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.a-progression{color:#3f8f5a}.a-regression{color:#d98b1f}.a-option{color:var(--muted)}
+#wzone tr.altpick td.swap,#wzone tr.altpick>td{padding:10px 14px}
+.altpick .ap-h{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.altpick .ap-h button{margin-left:auto}
+.altpick .ap-g{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:4px 0}.altpick .ap-g>.meta{min-width:130px}
+.altpick .ap-s{margin-top:6px}.altpick .ap-s input{width:100%;max-width:420px}.altpick .altres{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.salts{margin:8px 0;display:grid;gap:4px;font-size:13px}
+.pv-row.hasalt{border-bottom-color:transparent}
+.pv-alt{padding-top:.6mm!important;padding-bottom:1.4mm!important}
+.pv-alt .pv-n{padding-left:4mm}.pv-alt .pv-n b{font-size:9pt;font-weight:550}
+.pv-alt .pv-tag{display:inline-block;font-style:normal;font-size:6.5pt;letter-spacing:.08em;text-transform:uppercase;font-weight:650;color:var(--mut);margin-right:1.6mm}
+.pv-alt .pv-rx{font-size:9pt}
 </style>
 </head>
 <body>
@@ -1664,7 +1690,7 @@ function mergeStarter(){
   return fresh.length;
 }
 const sbDefaults=()=>({list:'',q:'',by:'trait',traits:[],mode:'any',move:'',kind:'train',lmin:1,lmax:5,cap:60,open:{}});
-const ui={sb:sbDefaults(),tab:'library',by:'trait',show:'all',sel:{trait:'all',move:'all',phase:'all'},q:'',group:true,wid:null,addQ:'',addT:'',addM:'',addK:'',swap:null};
+const ui={sb:sbDefaults(),tab:'library',by:'trait',show:'all',sel:{trait:'all',move:'all',phase:'all'},q:'',group:true,wid:null,addQ:'',addT:'',addM:'',addK:'',swap:null,alt:null};
 const exById=id=>S.exercises.find(e=>e.id===id);
 const trById=id=>S.traits.find(t=>t.id===id);
 const progOf=id=>(exById(id)?.prog||[]).filter(exById);
@@ -1951,9 +1977,27 @@ const ICON_P={
  chevd:'<path d="M6 9l6 6 6-6"/>',chevr:'<path d="M9 6l6 6-6 6"/>',copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/>',
  dots:'<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>',
  web:'<circle cx="6" cy="12" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M8 11l8-4M8 13l8 4"/>',
- info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',palette:'<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1" fill="currentColor"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/><circle cx="15.5" cy="10" r="1" fill="currentColor"/>'};
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',plus:'<path d="M12 5v14M5 12h14"/>',palette:'<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1" fill="currentColor"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/><circle cx="15.5" cy="10" r="1" fill="currentColor"/>'};
 const ic=n=>'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+(ICON_P[n]||'')+'</svg>';
 const SWATCHES=['#2f8fb3','#3f8f5a','#d98b1f','#b3452f','#7a4fb3','#b34f8a','#6b7f8f','#8a7a2f','#c9a66b','#2f5fb3','#2f9d95'];
+/* ----- options under an exercise slot: progressions / regressions / alternatives (item.alts) ----- */
+function altRel(mainId,id){const L=ladder(mainId);for(const g of L)if(g.ids.includes(id)&&g.k!==0)return g.k>0?'Progression':'Regression';return 'Option';}
+function altsOf(i){return Array.isArray(i.alts)?i.alts.filter(a=>a&&exById(a.ex)):[];}
+function altRows(i,n,e,col){
+  return altsOf(i).map(a=>{const m=i.alts.indexOf(a),x=exById(a.ex),rel=altRel(i.ex,a.ex),nm=esc(x.name);
+    return `<tr class="altr" data-altk="${i.k}" style="--g:${col}"><td class="a-nm"><span class="a-arrow" aria-hidden="true">↳</span><span class="a-tag a-${rel.toLowerCase()}">${rel}</span><b data-info="${x.id}:${n}" title="Open exercise details">${nm}</b> <span class="lvl">${lvl(x.level)}</span></td>
+      <td class="a-reps"><input value="${esc(a.reps||'')}" placeholder="${esc(i.reps)}" aria-label="Reps for ${nm}" data-af="${n}:${m}:reps"></td>
+      <td class="a-note"><input value="${esc(a.note||'')}" placeholder="Note" aria-label="Note for ${nm}" data-af="${n}:${m}:note"></td>
+      <td class="noprint a-act"><button data-altmain="${n}:${m}" title="Make this the main exercise (the current one becomes the option)" aria-label="Make this the main exercise">${ic('up')}</button><button class="danger" data-altrm="${n}:${m}" title="Remove this option (Undo available)" aria-label="Remove this option">${ic('x')}</button></td></tr>`;}).join('');
+}
+function altPicker(i,n,e){
+  const have=new Set([e.id,...altsOf(i).map(a=>a.ex)]),L=ladder(e.id);
+  const grp=(label,ids)=>{ids=ids.filter(id=>!have.has(id)&&exById(id));return ids.length?`<div class="ap-g"><span class="meta">${label}</span>${ids.map(id=>`<button data-doalt="${n}:${id}">${esc(exById(id).name)}</button>`).join('')}</div>`:'';};
+  const up=[].concat(...L.filter(g=>g.k>0).map(g=>g.ids)),dn=[].concat(...L.filter(g=>g.k<0).reverse().map(g=>g.ids));
+  return `<tr class="swap altpick noprint"><td colspan="9"><div class="ap-h"><b>Add under ${esc(e.name)}</b><span class="meta">It stays in the same slot, indented below it.</span><button data-altdone="1">Done</button></div>
+    ${grp('Progressions (harder)',up)}${grp('Regressions (easier)',dn)}${(!up.length&&!dn.length)?'<div class="meta">No linked progressions or regressions for this exercise. Search for any exercise instead.</div>':''}
+    <div class="ap-s"><input class="altq" data-altq="${n}" placeholder="Search any exercise to add as an option…" autocomplete="off" aria-label="Search exercises to add as an option"><div class="altres"></div></div></td></tr>`;
+}
 function viewWorkouts(){
   const w=curW();if(w)ui.wid=w.id;
   const sel=`<select id="wsel" style="max-width:260px">${S.workouts.map(x=>`<option value="${x.id}" ${w&&x.id===w.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`;
@@ -2005,8 +2049,8 @@ function viewWorkouts(){
       <td class="c-num">${num}</td><td class="nm" data-ract="${n}">${lab?`<span class="gb" data-grpedit="${n}" title="Click to change the group label (A1, B2\u2026)" style="--gc:${curCol}">${esc(lab)}</span>`:''}<b data-info="${e.id}:${n}" title="Open exercise details">${nmA}</b><div>${chips(e)}</div><span class="lvl">${lvl(e.level)}</span>${lh?`<span class="last" title="Last used in ${esc(lh.wn)}">last ${esc(lh.txt)}</span>`:''}</td>
       <td class="c-sets" data-l="Sets"><input type="number" min="1" inputmode="numeric" enterkeyhint="next" value="${i.sets}" aria-label="Sets for ${nmA}" data-wf="${n}:sets"></td><td class="c-reps" data-l="Reps"><input value="${esc(i.reps)}" aria-label="Reps for ${nmA}" data-wf="${n}:reps"></td>
       <td class="c-rest" data-l="Rest"><input value="${esc(i.rest)}" aria-label="Rest for ${nmA}" data-wf="${n}:rest"></td><td class="c-note"><input value="${esc(i.note)}" placeholder="Add a note" aria-label="Note for ${nmA}" data-wf="${n}:note"></td>${xCells(w,i,n,nmA)}
-      <td class="noprint c-act"><button data-swap="${n}:dn" ${dn.length?'':'disabled'} title="Swap for an easier option (regression)" aria-label="Swap for an easier option">${ic('down')}</button><button data-swap="${n}:up" ${up.length?'':'disabled'} title="Swap for a harder option (progression)" aria-label="Swap for a harder option">${ic('up')}</button><button class="danger" data-rm="${n}" title="Remove from workout (Undo available)" aria-label="Remove from workout">${ic('x')}</button>
-       <details class="rmore"><summary title="More row actions" aria-label="More row actions">${ic('dots')}</summary><div class="rpop"><button data-dup="${n}">${ic('copy')} Duplicate row</button><button data-info="${e.id}:${n}">${ic('info')} Exercise details</button><button data-webc="${e.id}">${ic('web')} Show in web</button></div></details></td></tr>${sw}`;}).join('');
+      <td class="noprint c-act"><button data-swap="${n}:dn" ${dn.length?'':'disabled'} title="Swap for an easier option (regression)" aria-label="Swap for an easier option">${ic('down')}</button><button data-swap="${n}:up" ${up.length?'':'disabled'} title="Swap for a harder option (progression)" aria-label="Swap for a harder option">${ic('up')}</button><button data-altadd="${n}" title="Add a progression, regression or alternative under this exercise" aria-label="Add a progression or regression">${ic('plus')}</button><button class="danger" data-rm="${n}" title="Remove from workout (Undo available)" aria-label="Remove from workout">${ic('x')}</button>
+       <details class="rmore"><summary title="More row actions" aria-label="More row actions">${ic('dots')}</summary><div class="rpop"><button data-altadd="${n}">${ic('plus')} Add progression / regression</button><button data-dup="${n}">${ic('copy')} Duplicate row</button><button data-info="${e.id}:${n}">${ic('info')} Exercise details</button><button data-webc="${e.id}">${ic('web')} Show in web</button></div></details></td></tr>${sw}${altRows(i,n,e,curCol)}${ui.alt&&ui.alt.k===i.k?altPicker(i,n,e):''}`;}).join('');
     const rowsHtml=rows+((qb>=0&&!qbh)?qaRow(qb):'');
     const nsel=[...ui.sel].filter(k=>items.some(x=>x.k===k)).length;
     main=`<div class="bar noprint" style="margin-bottom:10px">${sel}<input id="wname" class="wt" value="${esc(w.name)}">
@@ -2060,14 +2104,17 @@ function printHtml(w,o){
     if(sc.blk){bn++;const b=sc.blk;col=b.color||BLK_COL[(bn-1)%BLK_COL.length];letter=blockLetter(bn);totalMin+=blockMin(b);
       const f=fmtLabel(b),tm=b.time||(blockMin(b)?Math.round(blockMin(b)*10)/10+' min':'');
       head=`<div class="pv-bh"><span class="pv-num">${bn}</span><span class="pv-bt">${esc(b.title||'Block '+bn)}</span>${f?`<span class="pv-pill">${esc(f)}</span>`:''}${tm?`<span class="pv-pill">${esc(tm)}</span>`:''}</div>${o.notes&&b.notes?`<div class="pv-notes">${esc(b.notes)}</div>`:''}`;}
+    const altPv=(i,two)=>altsOf(i).map(a=>{const x=exById(a.ex),rel=altRel(i.ex,a.ex),rx=esc(i.sets)+' × '+esc(a.reps||i.reps),nt=o.notes&&a.note?`<em>${esc(a.note)}</em>`:'';
+      return two?`<div class="pv-row pv-alt"><span class="pv-g"></span><div class="pv-n"><b><i class="pv-tag">↳ ${rel}</i>${esc(x.name)}</b>${nt}</div><div class="pv-r2"><span class="pv-rx">${rx}</span></div></div>`
+        :`<div class="pv-row pv-alt"><span class="pv-g"></span><div class="pv-n"><b><i class="pv-tag">↳ ${rel}</i>${esc(x.name)}</b>${nt}</div><span class="pv-rx">${rx}</span><span class="pv-rs"></span>${log?'<span></span>':''}</div>`;}).join('');
     const rows=sc.rows.map((i,n)=>{const e=exById(i.ex);nEx++;totalSets+=(+i.sets||0);
       const g=(i.grp||'').trim().toUpperCase()||(letter?letter+(n+1):'');
       const tags=o.tags?e.traits.map(id=>trById(id)).filter(Boolean).map(t=>t.name).join(' \u00b7 '):'';
-      return `<div class="pv-row"><span class="pv-g">${esc(g)}</span><div class="pv-n"><b>${esc(e.name)}</b>${tags?`<small>${esc(tags)}</small>`:''}${xText(w,i)?`<small class="pv-x">${esc(xText(w,i))}</small>`:''}${coach&&e.cues?`<em class="cue">${esc(e.cues)}</em>`:''}${o.notes&&i.note?`<em>${esc(i.note)}</em>`:''}</div><span class="pv-rx">${esc(i.sets)} \u00d7 ${esc(i.reps)}</span><span class="pv-rs">${esc(i.rest)}</span>${log?(o.mode==='athlete'?`<span class="pv-boxes">${Array.from({length:Math.min(+i.sets||0,8)},()=>'<i></i>').join('')}</span>`:'<span class="pv-log"></span>'):''}</div>`;}).join('');
+      return `<div class="pv-row${altsOf(i).length?' hasalt':''}"><span class="pv-g">${esc(g)}</span><div class="pv-n"><b>${esc(e.name)}</b>${tags?`<small>${esc(tags)}</small>`:''}${xText(w,i)?`<small class="pv-x">${esc(xText(w,i))}</small>`:''}${coach&&e.cues?`<em class="cue">${esc(e.cues)}</em>`:''}${o.notes&&i.note?`<em>${esc(i.note)}</em>`:''}</div><span class="pv-rx">${esc(i.sets)} \u00d7 ${esc(i.reps)}</span><span class="pv-rs">${esc(i.rest)}</span>${log?(o.mode==='athlete'?`<span class="pv-boxes">${Array.from({length:Math.min(+i.sets||0,8)},()=>'<i></i>').join('')}</span>`:'<span class="pv-log"></span>'):''}</div>`+altPv(i,false);}).join('');
     const chead=`<div class="pv-ch"><span></span><span>Exercise</span><span>Sets \u00d7 reps</span><span>Rest</span>${log?'<span>Log</span>':''}</div>`;
     if(two){const rows2=sc.rows.map((i,n)=>{const e=exById(i.ex),g=(i.grp||'').trim().toUpperCase()||(letter?letter+(n+1):'');
         const tags=o.tags?e.traits.map(id=>trById(id)).filter(Boolean).map(t=>t.name).join(' \u00b7 '):'',rest=String(i.rest||'').trim();
-        return `<div class="pv-row"><span class="pv-g">${esc(g)}</span><div class="pv-n"><b>${esc(e.name)}</b>${tags?`<small>${esc(tags)}</small>`:''}${xText(w,i)?`<small class="pv-x">${esc(xText(w,i))}</small>`:''}${coach&&e.cues?`<em class="cue">${esc(e.cues)}</em>`:''}${o.notes&&i.note?`<em>${esc(i.note)}</em>`:''}</div><div class="pv-r2"><span class="pv-rx">${esc(i.sets)} \u00d7 ${esc(i.reps)}</span>${rest?`<span class="pv-rs">${/rest/i.test(rest)?'':'Rest '}${esc(rest)}</span>`:''}</div></div>`;}).join('');
+        return `<div class="pv-row${altsOf(i).length?' hasalt':''}"><span class="pv-g">${esc(g)}</span><div class="pv-n"><b>${esc(e.name)}</b>${tags?`<small>${esc(tags)}</small>`:''}${xText(w,i)?`<small class="pv-x">${esc(xText(w,i))}</small>`:''}${coach&&e.cues?`<em class="cue">${esc(e.cues)}</em>`:''}${o.notes&&i.note?`<em>${esc(i.note)}</em>`:''}</div><div class="pv-r2"><span class="pv-rx">${esc(i.sets)} \u00d7 ${esc(i.reps)}</span>${rest?`<span class="pv-rs">${/rest/i.test(rest)?'':'Rest '}${esc(rest)}</span>`:''}</div></div>`+altPv(i,true);}).join('');
       const html=`<section class="pv-card" style="--bc:${col}">${head}${rows2}</section>`;cards.push({html,rows:sc.rows.length});return html;}
     return `<section class="pv-blk" style="--bc:${col}">${head}${rows?chead+rows:''}</section>`;}).join('');
   const mins=Math.round(totalMin*10)/10;
@@ -2285,7 +2332,7 @@ function tplFromBlock(n){
   const it=curW().items,b=it[n],e=blockEnd(it,n);
   return {id:uid('tp_'),tpl:true,name:(b.title||'Block').trim()||'Block',
     blk:{title:b.title||'',time:b.time||'',notes:b.notes||'',fmt:b.fmt||'',rounds:b.rounds||'',interval:b.interval||'',color:b.color||''},
-    items:it.slice(n+1,e).filter(x=>!isBlk(x)&&exById(x.ex)).map(x=>Object.assign({ex:x.ex,sets:x.sets,reps:x.reps,rest:x.rest,note:x.note||'',grp:x.grp||''},xfOf(x))),made:Date.now()};
+    items:it.slice(n+1,e).filter(x=>!isBlk(x)&&exById(x.ex)).map(x=>Object.assign({ex:x.ex,sets:x.sets,reps:x.reps,rest:x.rest,note:x.note||'',grp:x.grp||''},xfOf(x),altsOf(x).length?{alts:JSON.parse(JSON.stringify(altsOf(x)))}:{})),made:Date.now()};
 }
 function insertTemplate(id){
   const t=(S.templates||[]).find(x=>x.id===id),w=curW();if(!t||!w)return;
@@ -2293,7 +2340,7 @@ function insertTemplate(id){
   pushUndo('Inserted template "'+t.name+'"');
   const b=mkBlock(it,t.blk.title||t.name);
   Object.assign(b,{time:t.blk.time||'',notes:t.blk.notes||'',fmt:t.blk.fmt||'',rounds:t.blk.rounds||'',interval:t.blk.interval||'',notesOpen:false});
-  const rows=t.items.filter(x=>exById(x.ex)).map(x=>Object.assign({k:newK(),ex:x.ex,sets:x.sets,reps:x.reps,rest:x.rest,note:x.note||'',grp:x.grp||''},xfOf(x)));
+  const rows=t.items.filter(x=>exById(x.ex)).map(x=>Object.assign({k:newK(),ex:x.ex,sets:x.sets,reps:x.reps,rest:x.rest,note:x.note||'',grp:x.grp||''},xfOf(x),Array.isArray(x.alts)?{alts:JSON.parse(JSON.stringify(x.alts))}:{}));
   if(at==null||at>=it.length)it.push(b,...rows);else it.splice(at,0,b,...rows);
   ui.activeBlock=b.k;save();
 }
@@ -2541,6 +2588,10 @@ function qaPick(id,bi){addToWorkout(id,blockEnd(curW().items,+bi));ui.qaFocus=+b
 document.addEventListener('input',ev=>{const t=ev.target;if(!t.classList||!t.classList.contains('qa'))return;
   const box=t.nextElementSibling,r=qaSearch(t.value);box.hidden=!r.length;
   box.innerHTML=r.map((e,k)=>`<div class="${k===0?'on':''}" data-qapick="${e.id}:${t.dataset.qa}">${esc(e.name)} <span class="meta">${e.phase?'warm-up \u00b7 ':''}${esc(e.move||'')} \u00b7 ${lvl(e.level)}</span></div>`).join('');});
+document.addEventListener('input',ev=>{const t=ev.target;if(!t.classList||!t.classList.contains('altq'))return;
+  const it=curW().items[+t.dataset.altq],box=t.nextElementSibling;if(!it){return;}
+  const have=new Set([it.ex,...altsOf(it).map(a=>a.ex)]),r=qaSearch(t.value).filter(e=>!have.has(e.id));
+  box.innerHTML=r.map(e=>`<button data-doalt="${t.dataset.altq}:${e.id}">${esc(e.name)} <span class="meta">${esc(e.move||'')} \u00b7 ${lvl(e.level)}</span></button>`).join('');});
 document.addEventListener('keydown',ev=>{const t=ev.target;if(!t.classList||!t.classList.contains('qa'))return;
   if(ev.key==='Enter'){const first=t.nextElementSibling.querySelector('[data-qapick]');if(first){ev.preventDefault();const[id,bi]=first.dataset.qapick.split(':');qaPick(id,bi);}}
   else if(ev.key==='Escape'){t.value='';t.nextElementSibling.hidden=true;t.blur();}});
@@ -2975,7 +3026,7 @@ function sesBuild(w){
     let prev=null;if(wt==null){const a=logsFor(i.ex);if(a.length){const b=bestOf(a[a.length-1].sets);if(b.top)prev=b.top;}}
     const reps=plainReps(i.reps)?String(numLead(i.reps)):'';
     const lg=lastLogged(i.ex);
-    out.push({ex:i.ex,name:e.name,label:(i.grp||'').trim().toUpperCase()||(blk?blockLetter(bn)+pos:''),blk,rx:{sets:n,reps:String(i.reps||''),rest:String(i.rest||''),text:rxText(w,i),note:i.note||''},last:lg?lg.text+' ('+lg.when+')':'',
+    out.push({ex:i.ex,name:e.name,label:(i.grp||'').trim().toUpperCase()||(blk?blockLetter(bn)+pos:''),blk,rx:{sets:n,reps:String(i.reps||''),rest:String(i.rest||''),text:rxText(w,i),note:i.note||''},alts:altsOf(i).map(a=>({name:exById(a.ex).name,rel:altRel(i.ex,a.ex),reps:a.reps||'',note:a.note||''})),last:lg?lg.text+' ('+lg.when+')':'',
       sets:Array.from({length:n},()=>({w:wt!=null?fmtNum(wt):(prev!=null?fmtNum(prev):''),r:reps,rpe:'',done:false}))});});
   return out;
 }
@@ -3003,6 +3054,7 @@ function sesDraw(){
         ${timerKind?`<div class="sbt"><span id="sbtime">${SES.bt&&SES.bt.k===b.k?'':'ready'}</span><button data-ses="btimer">${SES.bt&&SES.bt.k===b.k?'Stop timer':'Start '+(timerKind==='emom'?'EMOM':timerKind==='amrap'?'AMRAP':'intervals')}</button></div>`:''}</div>`:''}
       <h2 class="sex">${x.label?`<span class="gb" style="--gc:${b?b.color:'#888'}">${esc(x.label)}</span> `:''}${esc(x.name)}</h2>
       <div class="srx">${esc(x.rx.text)}${x.rx.rest?` <span class="meta">\u00b7 rest ${esc(x.rx.rest)}</span>`:''}</div>
+      ${(x.alts||[]).length?`<div class="salts">${x.alts.map(a=>`<div><span class="a-tag a-${a.rel.toLowerCase()}">${a.rel}</span> ${esc(a.name)}${a.reps?` <span class="meta">\u00b7 ${esc(a.reps)}</span>`:''}${a.note?` <span class="meta">\u00b7 ${esc(a.note)}</span>`:''}</div>`).join('')}</div>`:''}
       ${x.rx.note?`<div class="snote">${esc(x.rx.note)}</div>`:''}${e&&e.cues?`<div class="meta scue">${esc(e.cues)}</div>`:''}${x.last?`<div class="meta">Last time: ${esc(x.last)}</div>`:''}${e&&e.media?`<a class="dlink" href="${esc(e.media)}" target="_blank" rel="noopener">\u25b6 Demo</a>`:''}
       <div class="ssets"><div class="sset h"><span>Set</span><span>Weight (${unit()})</span><span>Reps</span><span>RPE</span><span></span></div>
         ${x.sets.map((t,k)=>`<div class="sset${t.done?' done':''}"><span>${k+1}</span><input inputmode="decimal" value="${esc(t.w)}" data-sf="${k}:w" aria-label="Weight set ${k+1}"><input inputmode="numeric" value="${esc(t.r)}" placeholder="${esc(x.rx.reps)}" data-sf="${k}:r" aria-label="Reps set ${k+1}"><input inputmode="decimal" value="${esc(t.rpe)}" data-sf="${k}:rpe" aria-label="RPE set ${k+1}"><button class="sdone" data-ses="done:${k}" aria-label="Mark set ${k+1} done" aria-pressed="${t.done}">\u2713</button></div>`).join('')}
@@ -3063,7 +3115,7 @@ document.addEventListener('visibilitychange',()=>{if(SES&&document.getElementByI
 
 /* ---------- events ---------- */
 document.addEventListener('click',ev=>{
-  const t=ev.target.closest('[data-bcolor],[data-bkill],[data-ses],[data-hist],[data-unit],[data-pgopen],[data-pggo],[data-printimg],[data-pgmode],[data-rmsave],[data-rmuse],[data-fav],[data-sblist],[data-sbfilt],[data-sbfdel],[data-sbfsave],[data-libview],[data-lw],[data-lwt],[data-lwgo],[data-lwadd],[data-filt],[data-movetool],[data-mtgo],[data-wk],[data-attn],[data-tour],[data-syncload],[data-syncdismiss],[data-info],[data-drawer],[data-dclose],[data-dup],[data-bdup],[data-qapick],[data-copyfrom],[data-cfgo],[data-keys],[data-bulkapply],[data-bulkp],[data-bulkdup],[data-bulkdel],[data-bulkclear],[data-undo],[data-grpedit],[data-sbopen],[data-sbclose],[data-btpl],[data-tplins],[data-tplren],[data-tpldel],[data-sbtab],[data-newsb],[data-newq],[data-webc],[data-webz],[data-webd],[data-webr],[data-webk],[data-webopen],[data-webadd],[data-tab],[data-pro],[data-printgo],[data-bact],[data-ract],[data-bnotes],[data-bsuper],[data-bnew],[data-bgroup],[data-bcol],[data-bmv],[data-bdel],[data-sbtrait],[data-sbby],[data-sbgrp],[data-sbmore],[data-sbmode],[data-sbclear],[data-by],[data-trait],[data-open],[data-new],[data-ttog],[data-unlink],[data-exsave],[data-exdel],[data-mclose],[data-tadd],[data-tdel],[data-wsel],[data-wnew],[data-wdup],[data-wdel],[data-wprint],[data-add],[data-swap],[data-doswap],[data-mv],[data-rm],[data-ovclose],[data-pickadd]');
+  const t=ev.target.closest('[data-altadd],[data-doalt],[data-altrm],[data-altmain],[data-altdone],[data-bcolor],[data-bkill],[data-ses],[data-hist],[data-unit],[data-pgopen],[data-pggo],[data-printimg],[data-pgmode],[data-rmsave],[data-rmuse],[data-fav],[data-sblist],[data-sbfilt],[data-sbfdel],[data-sbfsave],[data-libview],[data-lw],[data-lwt],[data-lwgo],[data-lwadd],[data-filt],[data-movetool],[data-mtgo],[data-wk],[data-attn],[data-tour],[data-syncload],[data-syncdismiss],[data-info],[data-drawer],[data-dclose],[data-dup],[data-bdup],[data-qapick],[data-copyfrom],[data-cfgo],[data-keys],[data-bulkapply],[data-bulkp],[data-bulkdup],[data-bulkdel],[data-bulkclear],[data-undo],[data-grpedit],[data-sbopen],[data-sbclose],[data-btpl],[data-tplins],[data-tplren],[data-tpldel],[data-sbtab],[data-newsb],[data-newq],[data-webc],[data-webz],[data-webd],[data-webr],[data-webk],[data-webopen],[data-webadd],[data-tab],[data-pro],[data-printgo],[data-bact],[data-ract],[data-bnotes],[data-bsuper],[data-bnew],[data-bgroup],[data-bcol],[data-bmv],[data-bdel],[data-sbtrait],[data-sbby],[data-sbgrp],[data-sbmore],[data-sbmode],[data-sbclear],[data-by],[data-trait],[data-open],[data-new],[data-ttog],[data-unlink],[data-exsave],[data-exdel],[data-mclose],[data-tadd],[data-tdel],[data-wsel],[data-wnew],[data-wdup],[data-wdel],[data-wprint],[data-add],[data-swap],[data-doswap],[data-mv],[data-rm],[data-ovclose],[data-pickadd]');
   if(!t)return;const d=t.dataset;
   if(extraClick(d,t,ev))return;
   if(d.ovclose!==undefined){if(ev.target===t)closeModal();return;}
@@ -3105,6 +3157,11 @@ document.addEventListener('click',ev=>{
   else if(d.wdup!==undefined){const w=curW(),c=JSON.parse(JSON.stringify(w));c.id=uid('w_');c.name+=' (copy)';S.workouts.push(c);ui.wid=c.id;save();render();}
   else if(d.wdel!==undefined){const w=curW();{pushUndo('Deleted workout "'+w.name+'"');S.workouts=S.workouts.filter(x=>x!==w);ui.wid=null;save();render();}}
   else if(d.wprint!==undefined)showPrintDialog();
+  else if(d.altadd!==undefined){const it=curW().items[+d.altadd];if(it){ui.alt=ui.alt&&ui.alt.k===it.k?null:{k:it.k};render();}}
+  else if(d.altdone!==undefined){ui.alt=null;render();}
+  else if(d.doalt){const[n,id]=d.doalt.split(':'),it=curW().items[+n];if(it&&exById(id)){pushUndo('Added option under '+exById(it.ex).name);(it.alts=Array.isArray(it.alts)?it.alts:[]).push({ex:id,reps:'',note:''});touchRecent(id);save();render();}}
+  else if(d.altrm){const[n,m]=d.altrm.split(':'),it=curW().items[+n];if(it&&it.alts&&it.alts[+m]){pushUndo('Removed option');it.alts.splice(+m,1);if(!it.alts.length)delete it.alts;save();render();}}
+  else if(d.altmain){const[n,m]=d.altmain.split(':'),it=curW().items[+n];if(it&&it.alts&&it.alts[+m]){pushUndo('Swapped main exercise');const a=it.alts[+m],old=it.ex;it.ex=a.ex;a.ex=old;const r=it.reps;if(a.reps){it.reps=a.reps;a.reps=r;}save();render();}}
   else if(d.add){addToWorkout(d.add);render();}
   else if(d.swap){const[n,dir]=d.swap.split(':');const e=exById(curW().items[+n].ex);const opts=dir==='up'?progOf(e.id):regOf(e.id);
     if(opts.length===1){pushUndo('Swapped exercise');curW().items[+n].ex=opts[0];ui.swap=null;save();}else ui.swap={n:+n,dir};render();}
@@ -3121,6 +3178,7 @@ document.addEventListener('input',ev=>{
   else if(t.dataset.tname){trById(t.dataset.tname).name=t.value;save();}
   else if(t.dataset.tcolor){trById(t.dataset.tcolor).color=t.value;save();}
   else if(t.dataset.bf){const[n,f]=t.dataset.bf.split(':');curW().items[+n][f]=t.value;save();}
+  else if(t.dataset.af){const[n,m,f]=t.dataset.af.split(':'),it=curW().items[+n];if(it&&it.alts&&it.alts[+m]){it.alts[+m][f]=t.value;save();}}
   else if(t.dataset.wf){const[n,f]=t.dataset.wf.split(':');curW().items[+n][f]=f==='sets'?(+t.value||1):t.value;save();}
   else if(t.dataset.pick){
     const f=t.dataset.pick,q=t.value.trim().toLowerCase(),box=$('#pr_'+f);
