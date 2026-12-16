@@ -856,6 +856,8 @@ html.touch .rpop .swatches button.swb,html.touch .swc{width:42px!important;heigh
 .pv-alt .pv-n{padding-left:4mm}.pv-alt .pv-n b{font-size:9pt;font-weight:550}
 .pv-alt .pv-tag{display:inline-block;font-style:normal;font-size:6.5pt;letter-spacing:.08em;text-transform:uppercase;font-weight:650;color:var(--mut);margin-right:1.6mm}
 .pv-alt .pv-rx{font-size:9pt}
+/* skip layout/paint for off-screen library cards (2,400+ exercises) */
+.card[data-open]{content-visibility:auto;contain-intrinsic-size:auto 112px}
 </style>
 </head>
 <body>
@@ -922,6 +924,7 @@ const splitRea=e=>e.traits=e.traits.map(t=>t==='t_rea'?(isUpperRea(e)?'t_rea_up'
 const migrate=()=>{
   if(!Array.isArray(S.templates))S.templates=[];
   if(!S.plan||typeof S.plan!=='object')S.plan={};
+  fillEquipment();
   if(!S.meta||typeof S.meta!=='object')S.meta={};['fav','recent','filters'].forEach(k=>{if(!Array.isArray(S.meta[k]))S.meta[k]=[];});
   if(!Array.isArray(S.logs))S.logs=[];
   if(!S.meta.rm||typeof S.meta.rm!=='object')S.meta.rm={};if(S.meta.unit!=='lb')S.meta.unit='kg';
@@ -3113,6 +3116,14 @@ function sesClick(v){
 document.addEventListener('input',ev=>{const f=ev.target.dataset&&ev.target.dataset.sf;if(!f||!SES)return;const [k,key]=f.split(':');SES.entries[SES.i].sets[+k][key]=ev.target.value;sesPersist();});
 document.addEventListener('visibilitychange',()=>{if(SES&&document.getElementById('session')&&document.visibilityState==='visible'){keepAwake(true);sesUpdate();}});
 
+/* Fill blank equipment from the exercise name. Only touches exercises whose equipment is empty; ambiguous names stay blank. */
+const EQ_RULES=[[/ez[- ]?bar/i,'EZ bar'],[/trap bar|hex bar/i,'Trap bar'],[/landmine/i,'Landmine'],[/swiss ball|stability ball|physioball|exercise ball/i,'Stability ball'],
+  [/foam roll/i,'Foam roller'],[/barbell|\bbb\b/i,'Barbell'],[/dumbbell|\bdbs?\b/i,'Dumbbells'],[/kettlebell|\bkbs?\b/i,'Kettlebell'],[/cable/i,'Cable'],
+  [/band(ed)?\b|miniband/i,'Band'],[/med(icine)? ball|\bmb\b/i,'Med ball'],[/sled|prowler/i,'Sled'],[/\bbox\b/i,'Box'],[/suspension|\btrx\b|\brings?\b/i,'Suspension / rings'],
+  [/machine|leg extension|lat pulldown|leg press|smith/i,'Machine'],[/slider|slides?\b/i,'Sliders'],[/hurdle/i,'Hurdles'],[/\bcones?\b/i,'Cones'],[/\bplate\b/i,'Plate'],
+  [/pull-?ups?|chin-?ups?/i,'Pull-up bar']];
+function fillEquipment(){let n=0;S.exercises.forEach(e=>{if((e.equipment||'').trim())return;
+  const hit=EQ_RULES.find(r=>r[0].test(e.name));if(hit){e.equipment=hit[1];n++;}else if(e.phase&&/push-?up|plank|bridge|lunge|squat|crawl|walk|march|skip|bounce|hop|rock|circle|reach|bird|dead bug|breath/i.test(e.name)){e.equipment='None';n++;}});return n;}
 /* ---------- NCSF workout generator ----------
    Values come from the NCSF Exercise & Programming Database sheet (Programming Rules tab), drawn from the NCSF
    Sport Performance text. Table 14.1 gives exercises per session, reps, %1RM and rest per phase; sets are NOT given
