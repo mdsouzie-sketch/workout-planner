@@ -2001,7 +2001,7 @@ function altPicker(i,n,e){
 function viewWorkouts(){
   const w=curW();if(w)ui.wid=w.id;
   const sel=`<select id="wsel" style="max-width:260px">${S.workouts.map(x=>`<option value="${x.id}" ${w&&x.id===w.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`;
-  let main='<div class="bar"><button class="pri" data-wnew>+ New workout</button></div><div class="empty">Create a workout to start.</div>';
+  let main='<div class="bar"><button class="pri" data-wnew>+ New workout</button><button data-wgen>Generate…</button></div><div class="empty">Create a workout to start.</div>';
   if(w){
     const items=wItems(w);
     const cov={},mcov={};
@@ -2054,7 +2054,7 @@ function viewWorkouts(){
     const rowsHtml=rows+((qb>=0&&!qbh)?qaRow(qb):'');
     const nsel=[...ui.sel].filter(k=>items.some(x=>x.k===k)).length;
     main=`<div class="bar noprint" style="margin-bottom:10px">${sel}<input id="wname" class="wt" value="${esc(w.name)}">
-      <button data-wnew>+ New</button><button class="pri" data-ses="start:${w.id}" title="Run this workout on the gym floor with timers and logging">▶ ${sesSaved()&&sesSaved().wid===w.id?'Resume':'Start'}</button><button data-wprint>Print</button>${colsMenu(w)}<button data-pgopen title="Progress this workout by a rule">Progress…</button><details class="wmore"><summary title="More">⋯</summary><div class="wpop"><button data-wdup>Duplicate workout</button><button data-copyfrom>Insert blocks from another workout…</button><button data-keys>Keyboard shortcuts</button><button class="danger" data-wdel>Delete workout</button></div></details></div>
+      <button data-wnew>+ New</button><button data-wgen title="Generate a workout from NCSF phase rules">Generate…</button><button class="pri" data-ses="start:${w.id}" title="Run this workout on the gym floor with timers and logging">▶ ${sesSaved()&&sesSaved().wid===w.id?'Resume':'Start'}</button><button data-wprint>Print</button>${colsMenu(w)}<button data-pgopen title="Progress this workout by a rule">Progress…</button><details class="wmore"><summary title="More">⋯</summary><div class="wpop"><button data-wdup>Duplicate workout</button><button data-copyfrom>Insert blocks from another workout…</button><button data-keys>Keyboard shortcuts</button><button class="danger" data-wdel>Delete workout</button></div></details></div>
       <div class="bar noprint" style="margin-bottom:8px"><button data-bnew>+ Block</button><button data-bgroup ${nsel?'':'disabled'}>Group ${nsel||''} into a block</button>
         <span class="meta">Tick exercises to group them · drag to reorder · click a block to add into it</span><details class="hint"><summary title="How the builder works">?</summary><div class="hintpop"><b>How it works</b><p>Tick exercises, then <i>Group into a block</i>. Labels follow the block automatically (A1, A2 in the first block, B1, B2 in the second); click a label to change it.</p><p>Drag any exercise to reorder it. Drop it on a block header to join that block, or on the dashed strip at the bottom to start a new one.</p><p>Click a block to make it the target for <b>+</b> in the sidebar. Ctrl+Z undoes the last change.</p><p><b>Icons:</b> ☆ save block as template · ✎ notes · ▾ collapse · ⧉ duplicate · ↑ ↓ move or swap · ✕ remove. On iPad, drag from the ⠇ handle to reorder.</p></div></details></div>
       ${nsel?`<div class="bar noprint bulk"><b>${nsel} selected</b><label>Sets<input id="bk_sets" type="number" min="1"></label><label>Reps<input id="bk_reps"></label><label>Rest<input id="bk_rest"></label><button data-bulkapply>Apply</button><button data-bulkp="reps">+1 rep</button><button data-bulkp="sets">+1 set</button><button data-bulkdup>Duplicate</button><button class="danger" data-bulkdel>Remove</button><button data-bulkclear>Clear</button></div>`:''}
@@ -3113,9 +3113,109 @@ function sesClick(v){
 document.addEventListener('input',ev=>{const f=ev.target.dataset&&ev.target.dataset.sf;if(!f||!SES)return;const [k,key]=f.split(':');SES.entries[SES.i].sets[+k][key]=ev.target.value;sesPersist();});
 document.addEventListener('visibilitychange',()=>{if(SES&&document.getElementById('session')&&document.visibilityState==='visible'){keepAwake(true);sesUpdate();}});
 
+/* ---------- NCSF workout generator ----------
+   Values come from the NCSF Exercise & Programming Database sheet (Programming Rules tab), drawn from the NCSF
+   Sport Performance text. Table 14.1 gives exercises per session, reps, %1RM and rest per phase; sets are NOT given
+   there, so set count is the user's choice. Warm-up order and the static-stretching advice come from Ch. 9. */
+const NCSF_PH={
+  anaerobic:{label:'Anaerobic endurance',n:[10,15],reps:[8,20],pct:[50,80],rest:[30,60],fmt:'circuit',src:'NCSF Ch. 14, Table 14.1, p. 467',
+    slots:['Squat','Hinge','Horizontal Push','Horizontal Pull','Lunge / Single-Leg','Vertical Push','Vertical Pull','Core / Trunk','Jump / Landing','Carry','Rotation / Anti-Rotation','Conditioning','Accessory / Isolation','Olympic / Triple Extension','Sprint & Change of Direction'],
+    note:'Emphasis: metabolic efficiency. Suggested formats: circuits, supersets.'},
+  hypertrophy:{label:'Hypertrophy',n:[10,12],reps:[6,12],pct:[70,85],rest:[45,90],fmt:'straight',src:'NCSF Ch. 14, Table 14.1, p. 467',
+    slots:['Squat','Horizontal Push','Hinge','Horizontal Pull','Vertical Push','Vertical Pull','Lunge / Single-Leg','Accessory / Isolation','Accessory / Isolation','Core / Trunk','Accessory / Isolation','Carry'],
+    note:'Emphasis: muscle size. Suggested formats: drop sets, supersets.'},
+  strength:{label:'Strength',n:[8,10],reps:[3,10],pct:[75,95],rest:[60,120],fmt:'straight',src:'NCSF Ch. 14, Table 14.1, p. 467',
+    slots:['Squat','Horizontal Push','Hinge','Horizontal Pull','Vertical Push','Lunge / Single-Leg','Vertical Pull','Core / Trunk','Carry','Accessory / Isolation'],
+    note:'Emphasis: force production. Suggested formats: contrast sets, compound sets.'},
+  power:{label:'Power',n:[5,8],reps:[1,6],pct:[80,100],rest:[60,150],fmt:'straight',src:'NCSF Ch. 14, Table 14.1, p. 467',
+    slots:['Olympic / Triple Extension','Jump / Landing','Squat','Hinge','Horizontal Push','Horizontal Pull','Core / Trunk','Sprint & Change of Direction'],
+    note:'Emphasis: acceleration. Suggested formats: complexes, contrast sets.'}
+};
+const GEN_FOCUS={full:['Full body',null],lower:['Lower body',['Squat','Hinge','Lunge / Single-Leg','Olympic / Triple Extension','Jump / Landing','Sprint & Change of Direction','Core / Trunk','Carry','Accessory / Isolation']],
+  upper:['Upper body',['Horizontal Push','Horizontal Pull','Vertical Push','Vertical Pull','Core / Trunk','Rotation / Anti-Rotation','Accessory / Isolation','Carry']]};
+const rng=(a,b)=>a===b?String(a):a+'-'+b;
+const r5=x=>Math.round(x/5)*5;
+const staticStretch=e=>/stretch|static|\bhold\b/i.test(e.name)&&!/dynamic/i.test(e.name);
+function genPick(pool,used,prefMoves){
+  const c=pool.filter(e=>!used.has(e.id));if(!c.length)return null;
+  const wt=c.map(e=>(e.src?1:3)*(prefMoves&&prefMoves.has(e.move)?3:1)*((e.cues||'').trim()?1.5:1));
+  let r=Math.random()*wt.reduce((a,b)=>a+b,0);for(let i=0;i<c.length;i++){r-=wt[i];if(r<=0)return c[i];}
+  return c[c.length-1];
+}
+function genEquipOptions(){
+  const m={};S.exercises.forEach(e=>{if(!e.phase){const k=e.equipment||'';m[k]=(m[k]||0)+1;}});
+  return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([k,n])=>({k,n}));
+}
+function showGenDialog(){
+  const eq=genEquipOptions();
+  $('#modalHost').innerHTML=`<div class="ov" data-ovclose><div class="modal"><h2>Generate workout</h2>
+  <p class="meta" style="margin-bottom:10px">Builds a new workout from your library: a warm-up in NCSF order, then a main block using that phase's exercise count, reps and rest.</p>
+  <div class="grid2" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+   <div><label class="l">Training phase</label><select id="g_ph">${Object.entries(NCSF_PH).map(([k,v])=>`<option value="${k}" ${k==='hypertrophy'?'selected':''}>${v.label}</option>`).join('')}</select></div>
+   <div><label class="l">Focus</label><select id="g_fo">${Object.entries(GEN_FOCUS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select></div>
+   <div><label class="l">Exercises <span class="meta" id="g_nr"></span></label><input id="g_n" type="number" min="1" max="20"></div>
+   <div><label class="l">Sets per exercise</label><input id="g_sets" type="number" min="1" max="10" value="3"></div>
+   <div><label class="l">Max exercise level (1–5)</label><input id="g_lv" type="number" min="1" max="5" value="4"></div>
+   <div><label class="l">Warm-up</label><select id="g_wu"><option value="2">Standard (about 2 per phase)</option><option value="1">Short (1 per phase)</option><option value="0">None</option></select></div>
+  </div>
+  <label class="l" style="margin-top:10px">Equipment available</label>
+  <div id="g_eq" style="display:flex;flex-wrap:wrap;gap:6px 14px">${eq.map((o,i)=>`<label style="font-weight:400"><input type="checkbox" data-geq="${esc(o.k)}" checked> ${esc(o.k||'Unspecified')} <span class="meta">${o.n}</span></label>`).join('')}</div>
+  <p class="meta" style="margin-top:10px">Sets are not specified by the NCSF phase table, so that number is yours. Static stretches are left out of the warm-up (NCSF Ch. 9, pp. 282–283).</p>
+  <div class="foot"><button data-mclose>Cancel</button><button class="pri" data-gengo>Generate</button></div></div></div>`;
+  genSync();
+  $('#g_ph').onchange=genSync;
+}
+function genSync(){const p=NCSF_PH[$('#g_ph').value];$('#g_nr').textContent='('+p.n[0]+'–'+p.n[1]+')';const n=$('#g_n');n.min=p.n[0];n.max=p.n[1];n.value=p.n[0];}
+function runGen(){
+  const ph=NCSF_PH[$('#g_ph').value],fo=GEN_FOCUS[$('#g_fo').value],wuN=+$('#g_wu').value;
+  const n=Math.max(ph.n[0],Math.min(ph.n[1],+$('#g_n').value||ph.n[0])),sets=Math.max(1,Math.min(10,+$('#g_sets').value||3)),lv=Math.max(1,Math.min(5,+$('#g_lv').value||4));
+  const eq=new Set([...document.querySelectorAll('[data-geq]')].filter(c=>c.checked).map(c=>c.dataset.geq));
+  const ballistic=e=>/\b(toss|throws?|slams?|plyo\w*|jumps?|hops?|bound\w*)\b/i.test(e.name)||/power|reactive/i.test(e.pattern||'');
+  const heavy=$('#g_ph').value==='hypertrophy'||$('#g_ph').value==='strength';
+  const ok=e=>(+e.level||2)<=lv&&(eq.has(e.equipment||'')||!eq.size)&&!(heavy&&ballistic(e));
+  const used=new Set(),items=[];
+  const focusMoves=fo[1]?new Set(fo[1]):null;
+  const slots=ph.slots.filter(s=>!focusMoves||focusMoves.has(s));
+  // main block
+  const main=mkBlock(items,'Main: '+ph.label);main.fmt=ph.fmt;
+  const rest=r5((ph.rest[0]+ph.rest[1])/2);
+  main.notes=ph.label+' (NCSF): '+ph.n[0]+'–'+ph.n[1]+' exercises, '+ph.reps[0]+'–'+ph.reps[1]+' reps, '+ph.pct[0]+'–'+ph.pct[1]+'% 1RM, rest '+ph.rest[0]+'–'+ph.rest[1]+' s. '+ph.note+' Source: '+ph.src+'. Sets chosen by the user, not the NCSF table.';
+  main.notesOpen=true;
+  const picked=[];
+  for(let i=0;picked.length<n&&i<slots.length*3;i++){
+    const mv=slots[i%slots.length];
+    const e=genPick(S.exercises.filter(x=>!x.phase&&x.move===mv&&ok(x)),used,null);
+    if(e){used.add(e.id);picked.push(e);}
+    else if(i>=slots.length&&!S.exercises.some(x=>!x.phase&&x.move===mv&&ok(x)&&!used.has(x.id)))continue;
+  }
+  const repTxt=rng(ph.reps[0],ph.reps[1]);
+  const mainItems=picked.map(e=>({k:newK(),ex:e.id,sets,reps:repTxt,rest:rest+'s',note:'',grp:''}));
+  // warm-up block (NCSF Ch. 9 order: soft tissue, mobility, activation, dynamic, neural)
+  let wu=[];
+  if(wuN>0){
+    const mvSet=new Set(picked.map(e=>e.move));
+    ['Soft Tissue & Breathing','Mobility','Activation','Dynamic Movement','Neural Prep'].forEach(p=>{
+      const pool=S.exercises.filter(e=>e.phase===p&&(+e.level||1)<=lv&&!staticStretch(e));
+      const cnt=p==='Soft Tissue & Breathing'||p==='Neural Prep'?Math.min(wuN,1):wuN;
+      for(let j=0;j<cnt;j++){const e=genPick(pool,used,mvSet);if(!e)break;used.add(e.id);
+        const roll=p==='Soft Tissue & Breathing'&&/roll|foam|smr|lacrosse|ball/i.test(e.name);
+        wu.push({k:newK(),ex:e.id,sets:roll?1:(p==='Neural Prep'?2:1),reps:roll?'30-60s':'8',rest:'',note:'',grp:''});}
+    });
+    const wb=mkBlock(items,'Warm-up');wb.notes='Order follows NCSF Ch. 9: tissue prep, mobility, activation, then dynamic and neural drills. Rolling segments 30–60 s (p. 290). Static stretching is not recommended before activity (pp. 282–283). Total warm-up 10–30 min when time allows (Fig. 9.6, p. 284).';wb.notesOpen=true;
+    items.push(wb);wu.forEach(x=>items.push(x));
+  }
+  const mb=mkBlock(items,'Main: '+ph.label);Object.assign(mb,{fmt:main.fmt,notes:main.notes,notesOpen:true});
+  items.push(mb);mainItems.forEach(x=>items.push(x));
+  if(!mainItems.length){toast('No exercises matched those filters',false);return;}
+  pushUndo('Generated workout');
+  const w={id:uid('w_'),name:ph.label+' · '+fo[0]+' · '+new Date().toISOString().slice(5,10),items};
+  S.workouts.push(w);ui.wid=w.id;save();closeModal();render();
+  if(mainItems.length<n)toast('Only '+mainItems.length+' main exercises matched your filters',false);
+}
+
 /* ---------- events ---------- */
 document.addEventListener('click',ev=>{
-  const t=ev.target.closest('[data-altadd],[data-doalt],[data-altrm],[data-altmain],[data-altdone],[data-bcolor],[data-bkill],[data-ses],[data-hist],[data-unit],[data-pgopen],[data-pggo],[data-printimg],[data-pgmode],[data-rmsave],[data-rmuse],[data-fav],[data-sblist],[data-sbfilt],[data-sbfdel],[data-sbfsave],[data-libview],[data-lw],[data-lwt],[data-lwgo],[data-lwadd],[data-filt],[data-movetool],[data-mtgo],[data-wk],[data-attn],[data-tour],[data-syncload],[data-syncdismiss],[data-info],[data-drawer],[data-dclose],[data-dup],[data-bdup],[data-qapick],[data-copyfrom],[data-cfgo],[data-keys],[data-bulkapply],[data-bulkp],[data-bulkdup],[data-bulkdel],[data-bulkclear],[data-undo],[data-grpedit],[data-sbopen],[data-sbclose],[data-btpl],[data-tplins],[data-tplren],[data-tpldel],[data-sbtab],[data-newsb],[data-newq],[data-webc],[data-webz],[data-webd],[data-webr],[data-webk],[data-webopen],[data-webadd],[data-tab],[data-pro],[data-printgo],[data-bact],[data-ract],[data-bnotes],[data-bsuper],[data-bnew],[data-bgroup],[data-bcol],[data-bmv],[data-bdel],[data-sbtrait],[data-sbby],[data-sbgrp],[data-sbmore],[data-sbmode],[data-sbclear],[data-by],[data-trait],[data-open],[data-new],[data-ttog],[data-unlink],[data-exsave],[data-exdel],[data-mclose],[data-tadd],[data-tdel],[data-wsel],[data-wnew],[data-wdup],[data-wdel],[data-wprint],[data-add],[data-swap],[data-doswap],[data-mv],[data-rm],[data-ovclose],[data-pickadd]');
+  const t=ev.target.closest('[data-wgen],[data-gengo],[data-altadd],[data-doalt],[data-altrm],[data-altmain],[data-altdone],[data-bcolor],[data-bkill],[data-ses],[data-hist],[data-unit],[data-pgopen],[data-pggo],[data-printimg],[data-pgmode],[data-rmsave],[data-rmuse],[data-fav],[data-sblist],[data-sbfilt],[data-sbfdel],[data-sbfsave],[data-libview],[data-lw],[data-lwt],[data-lwgo],[data-lwadd],[data-filt],[data-movetool],[data-mtgo],[data-wk],[data-attn],[data-tour],[data-syncload],[data-syncdismiss],[data-info],[data-drawer],[data-dclose],[data-dup],[data-bdup],[data-qapick],[data-copyfrom],[data-cfgo],[data-keys],[data-bulkapply],[data-bulkp],[data-bulkdup],[data-bulkdel],[data-bulkclear],[data-undo],[data-grpedit],[data-sbopen],[data-sbclose],[data-btpl],[data-tplins],[data-tplren],[data-tpldel],[data-sbtab],[data-newsb],[data-newq],[data-webc],[data-webz],[data-webd],[data-webr],[data-webk],[data-webopen],[data-webadd],[data-tab],[data-pro],[data-printgo],[data-bact],[data-ract],[data-bnotes],[data-bsuper],[data-bnew],[data-bgroup],[data-bcol],[data-bmv],[data-bdel],[data-sbtrait],[data-sbby],[data-sbgrp],[data-sbmore],[data-sbmode],[data-sbclear],[data-by],[data-trait],[data-open],[data-new],[data-ttog],[data-unlink],[data-exsave],[data-exdel],[data-mclose],[data-tadd],[data-tdel],[data-wsel],[data-wnew],[data-wdup],[data-wdel],[data-wprint],[data-add],[data-swap],[data-doswap],[data-mv],[data-rm],[data-ovclose],[data-pickadd]');
   if(!t)return;const d=t.dataset;
   if(extraClick(d,t,ev))return;
   if(d.ovclose!==undefined){if(ev.target===t)closeModal();return;}
@@ -3157,6 +3257,8 @@ document.addEventListener('click',ev=>{
   else if(d.wdup!==undefined){const w=curW(),c=JSON.parse(JSON.stringify(w));c.id=uid('w_');c.name+=' (copy)';S.workouts.push(c);ui.wid=c.id;save();render();}
   else if(d.wdel!==undefined){const w=curW();{pushUndo('Deleted workout "'+w.name+'"');S.workouts=S.workouts.filter(x=>x!==w);ui.wid=null;save();render();}}
   else if(d.wprint!==undefined)showPrintDialog();
+  else if(d.wgen!==undefined)showGenDialog();
+  else if(d.gengo!==undefined)runGen();
   else if(d.altadd!==undefined){const it=curW().items[+d.altadd];if(it){ui.alt=ui.alt&&ui.alt.k===it.k?null:{k:it.k};render();}}
   else if(d.altdone!==undefined){ui.alt=null;render();}
   else if(d.doalt){const[n,id]=d.doalt.split(':'),it=curW().items[+n];if(it&&exById(id)){pushUndo('Added option under '+exById(it.ex).name);(it.alts=Array.isArray(it.alts)?it.alts:[]).push({ex:id,reps:'',note:''});touchRecent(id);save();render();}}
