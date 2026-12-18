@@ -613,6 +613,40 @@ tr.blk:hover .bcol,tr.blk.act .bcol,.bctl .bcol:focus{opacity:1}
 @media (max-width:1200px){.hud{position:static}}
 @media (max-width:900px){.hud{grid-template-columns:repeat(3,1fr)}.hud>div{border-bottom:1px solid var(--rule)}.hud-bal{grid-column:1/-1}}
 @media print{.hud{display:none!important}}
+/* ===== left rail + single-line rows ===== */
+header nav button svg{display:none}
+@media (min-width:1100px){
+  body{padding-left:76px}
+  header{position:fixed!important;left:0;top:0;bottom:0;width:76px;flex-direction:column;flex-wrap:nowrap;align-items:center;justify-content:flex-start;padding:12px 0!important;gap:4px;border-bottom:0;border-right:1px solid var(--rule);background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;z-index:40}
+  header h1{font-size:0!important;letter-spacing:0!important;margin:0 0 12px}
+  header h1::before{content:"EL";display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--gold);color:var(--gold);font-size:11px;letter-spacing:.1em;border-radius:4px;font-weight:500}
+  header nav{flex-direction:column;gap:2px;width:100%;align-items:center;background:none;padding:0}
+  header nav button{width:62px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 7px;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:none;border-radius:6px;position:relative;border:0}
+  header nav button:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+  header nav button svg{display:block;width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.5}
+  header nav button.on{background:color-mix(in srgb,var(--gold) 14%,transparent);color:var(--gold)}
+  header nav button.on::before{content:"";position:absolute;left:-7px;top:9px;bottom:9px;width:2px;background:var(--gold)}
+  header .sp{flex:1}
+  #btnCmd,#btnSync{width:46px;height:40px;padding:0;display:flex;align-items:center;justify-content:center;justify-content:center}
+  #btnCmd span,#btnCmd .kb,#btnSync span{display:none}#btnSync .sdot{margin:0}
+  #dataMenu summary{width:46px;height:40px;padding:0;justify-content:center}#dataMenu .dl{display:none}
+  details.menu .pop{left:calc(100% + 10px);right:auto;top:auto;bottom:0}
+  .hud{top:0}.exsb,.webside{top:12px;max-height:calc(100vh - 24px)}#syncbanner{top:12px}
+}
+@media print{body{padding-left:0!important}}
+#wzone tr.colhd .xh{display:none}
+@container (min-width:960px){
+  #wzone tr.xr.hx{grid-template-columns:64px 0px minmax(0,1.3fr) 56px 70px 84px calc(var(--xn,1)*78px + (var(--xn,1) - 1)*6px) minmax(90px,1fr) 176px;grid-template-areas:"gc num nm sets reps rest x note act"}
+  #wzone tr.colhd.hx td{grid-template-columns:64px 0px minmax(0,1.3fr) 56px 70px 84px calc(var(--xn,1)*78px + (var(--xn,1) - 1)*6px) minmax(90px,1fr) 176px}
+  html.touch #wzone tr.xr.hx{grid-template-columns:92px 0px minmax(0,1.3fr) 60px 74px 88px calc(var(--xn,1)*82px + (var(--xn,1) - 1)*6px) minmax(90px,1fr) 176px}
+  html.touch #wzone tr.colhd.hx td{grid-template-columns:92px 0px minmax(0,1.3fr) 60px 74px 88px calc(var(--xn,1)*82px + (var(--xn,1) - 1)*6px) minmax(90px,1fr) 176px}
+  #wzone tr.xr.hx td.c-x{grid-area:x;grid-column:auto!important;display:grid!important;grid-template-columns:repeat(var(--xn,1),minmax(0,1fr));gap:6px;align-items:start;padding:0!important}
+  #wzone tr.xr.hx td.c-x label{font-size:0;display:block}
+  #wzone tr.xr.hx td.c-x input{width:100%!important;font-size:13px;text-align:center}
+  #wzone tr.xr.hx td.c-x .calc{grid-column:1/-1;font-size:10px;padding:0;text-align:center}
+  #wzone tr.colhd .xh{display:grid;grid-template-columns:repeat(var(--xn,1),minmax(0,1fr));gap:6px}
+  #wzone tr.colhd .xh em{font-style:normal}
+}
 .bh1{align-items:center!important;padding-bottom:18px}
 .bh1>.bnum,.bh1>.grab,.bh1>.bopts,.bh1>.bctl{margin-top:0!important}
 .btw{position:relative}
@@ -1727,8 +1761,9 @@ const lvl=n=>'●'.repeat(n)+'○'.repeat(5-n);
 /* ---------- render ---------- */
 function render(){
   const _sb=document.querySelector('.exsb'),_st=_sb?_sb.scrollTop:0;
+const NAVI={library:'<path d="M4 5h4v14H4zM10 5h4v14h-4zM16 6l4-1 2 13-4 1z"/>',workouts:'<path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/>',week:'<rect x="4" y="5" width="16" height="15" rx="1"/><path d="M4 10h16M9 3v4M15 3v4"/>',programs:'<path d="M3 17l5-6 4 3 4-7 5 5"/>',history:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',web:'<circle cx="6" cy="12" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="M8 11l8-4M8 13l8 4"/>',traits:'<circle cx="8" cy="8" r="3"/><circle cx="16" cy="16" r="3"/>'};
   $('#nav').innerHTML=[['library','Library'],['workouts','Workouts'],['week','Week'],['programs','Programs'],['history','History'],['web','Web'],['traits','Traits']]
-    .map(([k,l])=>`<button data-tab="${k}" class="${ui.tab===k?'on':''}">${l}</button>`).join('');
+    .map(([k,l])=>`<button data-tab="${k}" class="${ui.tab===k?'on':''}" title="${l}"><svg viewBox="0 0 24 24" aria-hidden="true">${NAVI[k]}</svg>${l}</button>`).join('');
   $('#app').innerHTML=ui.tab==='library'?viewLibrary():ui.tab==='workouts'?viewWorkouts():ui.tab==='week'?viewWeek():ui.tab==='programs'?viewPrograms():ui.tab==='history'?viewHistory():ui.tab==='web'?viewWeb():viewTraits();
   const _n=document.querySelector('.exsb');if(_n)_n.scrollTop=_st;
   if(ui.tab==='web')webMount();
@@ -2086,7 +2121,7 @@ function viewWorkouts(){
           <span class="bctl noprint"><button data-bnotes="${n}" title="Block notes" aria-label="Block notes">${ic('pen')}${i.notes?'<i class="ndot"></i>':''}</button><button data-bcol="${n}" title="Collapse or expand" aria-label="Collapse or expand">${ic(i.collapsed?'chevr':'chevd')}</button><button data-bmv="${n}:-1" title="Move block up" aria-label="Move block up">${ic('up')}</button><button data-bmv="${n}:1" title="Move block down" aria-label="Move block down">${ic('down')}</button>
             <details class="bmore"><summary title="More block actions" aria-label="More block actions">${ic('dots')}</summary><div class="rpop"><button data-btpl="${n}">${ic('star')} Save as template</button><button data-bdup="${n}">${ic('copy')} Duplicate block</button><div class="rsw"><span class="rswh">${ic('palette')} Colour</span><div class="swatches">${SWATCHES.map(c=>`<button type="button" class="swb${c.toLowerCase()===String(col).toLowerCase()?' on':''}" style="background:${c}" data-bcolor="${n}:${c}" title="Use this colour" aria-label="Colour ${c}"></button>`).join('')}<label class="swc" title="Pick any colour"><input type="color" class="bcol" value="${col}" data-bf="${n}:color" aria-label="Custom block colour"></label></div></div><button data-bdel="${n}" title="Keeps the exercises. They join the block above (Undo available)">${ic('chevd')} Remove heading, keep exercises</button><button class="danger" data-bkill="${n}" title="Deletes the block and everything in it (Undo available)">${ic('x')} Delete block and exercises</button></div></details></span></div>
           ${i.notesOpen?`<textarea class="bn" data-bf="${n}:notes" placeholder="Block notes: format, cues, e.g. log your top set">${esc(i.notes)}</textarea>`
-            :(noteLine?`<div class="npre" data-bnotes="${n}" title="Click to edit notes">${esc(noteLine)}</div>`:'')}</td></tr>${inBlk.length&&!i.collapsed?'<tr class="colhd noprint" style="--bc:'+col+'"><td><span></span><span></span><span class="l">Exercise</span><span>Sets</span><span>Reps</span><span>Rest</span><span class="l">Note</span><span></span></td></tr>':''}`;
+            :(noteLine?`<div class="npre" data-bnotes="${n}" title="Click to edit notes">${esc(noteLine)}</div>`:'')}</td></tr>${inBlk.length&&!i.collapsed?'<tr class="colhd noprint'+(wcols(w).length?' hx':'')+'" style="--bc:'+col+';--xn:'+wcols(w).length+'"><td><span></span><span></span><span class="l">Exercise</span><span>Sets</span><span>Reps</span><span>Rest</span>'+(wcols(w).length?'<span class="xh">'+wcols(w).map(k=>'<em>'+XF[k].label+(k==='load'?' ('+unit()+')':'')+'</em>').join('')+'</span>':'')+'<span class="l">Note</span><span></span></td></tr>':''}`;
       }
       const e=exById(i.ex);if(!e)return '';
       nEx++;totalSets+=(+i.sets||0);pos++;const autoG=bLet?bLet+pos:'';
@@ -2097,7 +2132,7 @@ function viewWorkouts(){
       const lab=(i.grp||'').trim().toUpperCase()||autoG;const gb=lab?`<span class="gb" style="--gc:${curCol}">${esc(lab)}</span>`:'';
       const nmA=esc(e.name);
       const jj=jn.get(n),lh=lastOther(i.ex,w);
-      return `<tr class="xr${jj?' jx':''}${jj&&jj.p?' jp':''}${jj&&jj.nx?' jnx':''}" data-ri="${n}" data-dragrow="${n}" data-k="${i.k}" style="--g:${curCol}"><td class="gc"><span class="grab noprint" data-dragrow="${n}" title="Drag to reorder (drag several ticked ones together)">\u2807</span><input type="checkbox" class="noprint" data-sel="${i.k}" aria-label="Select ${nmA}" ${ui.sel.has(i.k)?'checked':''}></td>
+      return `<tr class="xr${wcols(w).length?' hx':''}${jj?' jx':''}${jj&&jj.p?' jp':''}${jj&&jj.nx?' jnx':''}" data-ri="${n}" data-dragrow="${n}" data-k="${i.k}" style="--g:${curCol};--xn:${wcols(w).length}"><td class="gc"><span class="grab noprint" data-dragrow="${n}" title="Drag to reorder (drag several ticked ones together)">\u2807</span><input type="checkbox" class="noprint" data-sel="${i.k}" aria-label="Select ${nmA}" ${ui.sel.has(i.k)?'checked':''}></td>
       <td class="c-num">${num}</td><td class="nm" data-ract="${n}">${lab?`<span class="gb" data-grpedit="${n}" title="Click to change the group label (A1, B2\u2026)" style="--gc:${curCol}">${esc(lab)}</span>`:''}<b data-info="${e.id}:${n}" title="Open exercise details">${nmA}</b><div>${chips(e)}</div><span class="lvl">${lvl(e.level)}</span>${lh?`<span class="last" title="Last used in ${esc(lh.wn)}">last ${esc(lh.txt)}</span>`:''}</td>
       <td class="c-sets" data-l="Sets"><input type="number" min="1" inputmode="numeric" enterkeyhint="next" value="${i.sets}" aria-label="Sets for ${nmA}" data-wf="${n}:sets"></td><td class="c-reps" data-l="Reps"><input value="${esc(i.reps)}" aria-label="Reps for ${nmA}" data-wf="${n}:reps"></td>
       <td class="c-rest" data-l="Rest"><input value="${esc(i.rest)}" aria-label="Rest for ${nmA}" data-wf="${n}:rest"></td><td class="c-note"><input value="${esc(i.note)}" placeholder="Add a note" aria-label="Note for ${nmA}" data-wf="${n}:note"></td>${xCells(w,i,n,nmA)}
