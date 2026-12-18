@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <title>Exercise Library & Programmer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;650;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;650;700&family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--paper:#FAF7F2;--card:#fff;--ink:#1A1A1A;--muted:#6a6a6a;--accent:#B8956A;--rule:rgba(26,26,26,.12);--bg2:#f1ece3}
 :root[data-theme=light]{color-scheme:light}
@@ -616,7 +616,7 @@ tr.blk:hover .bcol,tr.blk.act .bcol,.bctl .bcol:focus{opacity:1}
 /* ===== left rail + single-line rows ===== */
 header nav button svg{display:none}
 @media (min-width:1100px){
-  body{padding-left:76px}
+  html body{padding-left:calc(76px + env(safe-area-inset-left,0px))}
   header{position:fixed!important;left:0;top:0;bottom:0;width:76px;flex-direction:column;flex-wrap:nowrap;align-items:center;justify-content:flex-start;padding:12px 0!important;gap:4px;border-bottom:0;border-right:1px solid var(--rule);background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;z-index:40}
   header h1{font-size:0!important;letter-spacing:0!important;margin:0 0 12px}
   header h1::before{content:"EL";display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--gold);color:var(--gold);font-size:11px;letter-spacing:.1em;border-radius:4px;font-weight:500}
@@ -647,6 +647,25 @@ header nav button svg{display:none}
   #wzone tr.colhd .xh{display:grid;grid-template-columns:repeat(var(--xn,1),minmax(0,1fr));gap:6px}
   #wzone tr.colhd .xh em{font-style:normal}
 }
+/* ===== athletic type: Barlow Condensed headings, Barlow body, JetBrains Mono figures ===== */
+:root{--fh:'Barlow Condensed','Arial Narrow',Impact,sans-serif;--fb:Barlow,Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--fn:'JetBrains Mono',ui-monospace,SFMono-Regular,Consolas,monospace}
+body{font-family:var(--fb);font-size:14px;letter-spacing:0}
+header h1,.modal h2,.group-h,.sec-h,.wktitle,.emptycard b,.hintpop b,.prgh b,.wk b,.prbanner b{font-family:var(--fh);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+header h1{font-size:15px}.modal h2{font-size:24px}.group-h{font-size:20px}
+input.wt{font-family:var(--fh)!important;text-transform:uppercase;letter-spacing:.04em!important;font-size:26px!important;font-weight:600!important}
+td input.bt{font-family:var(--fh)!important;text-transform:uppercase;letter-spacing:.05em!important;font-size:20px!important;font-weight:600!important}
+.bnum,.gb{font-family:var(--fn)}
+header nav button{font-family:var(--fh);letter-spacing:.1em}
+@media (min-width:1100px){header nav button{font-size:11px;letter-spacing:.1em}}
+.hud small,#wzone tr.colhd td,.lab,th{font-family:var(--fh);letter-spacing:.14em;font-size:11px}
+.hud b,.wkbig b,.prc b,.prc em,.vn,.pgt td,.sset input,.prs b,.hl,.ses-num,#sresttime,.big,.bsum,.rmrow input{font-family:var(--fn);font-variant-numeric:tabular-nums}
+.hud b{font-size:21px;font-weight:500}
+#wzone td input:not([type=checkbox]):not(.bt):not(.bm):not(.bff):not(.bcol){font-family:var(--fn);font-variant-numeric:tabular-nums;font-size:13px;border:1px solid var(--rule);border-radius:3px;background:var(--paper)}
+#wzone td input[data-wf$=":note"]{font-family:var(--fb);font-size:13px}
+#wzone td.c-x label{font-family:var(--fh);font-size:10px}
+#wzone tr.xr td.nm b{font-weight:600;font-size:15px}
+.bh1 .bm,.bh1 .bff{font-family:var(--fn);font-size:12px}
+td input.bm{width:150px!important}
 .bh1{align-items:center!important;padding-bottom:18px}
 .bh1>.bnum,.bh1>.grab,.bh1>.bopts,.bh1>.bctl{margin-top:0!important}
 .btw{position:relative}
