@@ -1911,7 +1911,6 @@ function viewLibrary(){
   const linked=new Set();S.exercises.forEach(e=>{if(e.prog.length)linked.add(e.id);e.prog.forEach(p=>linked.add(p));});
   const ATTN={links:['No progression links',e=>!linked.has(e.id)],move:['No movement pattern',e=>!e.move&&!e.phase],cues:['No cues',e=>!e.cues]};
   const qc=qctx();
-  if(!ui.showInit){ui.showInit=1;if(ui.show==='all'&&!ui.q){if(qc.fav.size)ui.show='fav';else if(qc.rec.size)ui.show='recent';}}
   const base=S.exercises.filter(e=>(ui.show==='all'||(ui.show==='fav'?qc.fav.has(e.id):ui.show==='recent'?qc.rec.has(e.id):(ui.show==='warm'?!!e.phase:!e.phase)))&&(ui.by!=='phase'||e.phase)&&(!ui.attn||ATTN[ui.attn][1](e)));
   let list=base.filter(e=>(sel==='all'||(sel==='none'?isNone(e):M.has(e,sel)))&&
     (!q||(e.name+' '+e.pattern+' '+e.move+' '+e.equipment+' '+(e.variations||[]).join(' ')).toLowerCase().includes(q)));
