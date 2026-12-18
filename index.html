@@ -603,6 +603,16 @@ tr.blk:hover .bcol,tr.blk.act .bcol,.bctl .bcol:focus{opacity:1}
 .prc.empty{border-style:dashed}.prc.now{outline:2px solid var(--gold)}
 .prbanner{display:flex;gap:10px;align-items:center;margin:0 0 12px;padding:8px 12px;border:1px solid var(--rule);border-left:4px solid var(--c);border-radius:10px;background:var(--card);font-size:13px}
 @media (max-width:700px){.prph{grid-template-columns:18px 1fr 60px}.prph select,.prph .prx{grid-column:2/-1}}
+.hud{display:grid;grid-template-columns:repeat(5,auto) minmax(180px,1fr);position:sticky;top:64px;z-index:4;margin:0 0 12px;background:var(--card);border:1px solid var(--rule);border-radius:var(--r,10px);overflow:hidden}
+.hud>div{padding:8px 16px;border-right:1px solid var(--rule);min-width:0}.hud>div:last-child{border-right:0}
+.hud small{display:block;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.hud b{font-size:22px;font-weight:300;font-variant-numeric:tabular-nums;line-height:1.2}.hud b i{font-size:11px;color:var(--muted);font-style:normal;margin-left:3px}
+.hud-s{display:block;font-size:10px;color:var(--muted)}
+.hud-stack{display:flex;height:8px;border-radius:3px;overflow:hidden;gap:1px;margin:6px 0 4px;background:var(--bg2)}.hud-stack i{display:block;min-width:2px}
+.hud-warn{font-size:11px;color:#d9a441}.hud-ok{font-size:11px;color:var(--muted)}
+@media (max-width:1200px){.hud{position:static}}
+@media (max-width:900px){.hud{grid-template-columns:repeat(3,1fr)}.hud>div{border-bottom:1px solid var(--rule)}.hud-bal{grid-column:1/-1}}
+@media print{.hud{display:none!important}}
 .bh1{align-items:center!important;padding-bottom:18px}
 .bh1>.bnum,.bh1>.grab,.bh1>.bopts,.bh1>.bctl{margin-top:0!important}
 .btw{position:relative}
@@ -2013,6 +2023,33 @@ function altPicker(i,n,e){
     ${grp('Progressions (harder)',up)}${grp('Regressions (easier)',dn)}${(!up.length&&!dn.length)?'<div class="meta">No linked progressions or regressions for this exercise. Search for any exercise instead.</div>':''}
     <div class="ap-s"><input class="altq" data-altq="${n}" placeholder="Search any exercise to add as an option…" autocomplete="off" aria-label="Search exercises to add as an option"><div class="altres"></div></div></td></tr>`;
 }
+/* ---------- builder HUD strip ---------- */
+function restSec(v){const t=String(v||'').toLowerCase();let m;
+  if((m=t.match(/(\d+):(\d{2})/)))return +m[1]*60+ +m[2];
+  if((m=t.match(/(\d+(?:\.\d+)?)\s*(?:min|m\b)/)))return +m[1]*60;
+  if((m=t.match(/(\d+(?:\.\d+)?)\s*s/)))return +m[1];
+  return 60;}
+const HUD_GROUPS=[['squat / lunge',['Squat','Lunge / Single-Leg']],['hinge',['Hinge']],['push',['Horizontal Push','Vertical Push']],['pull',['Horizontal Pull','Vertical Pull']]];
+function hudHtml(w,items){
+  let nEx=0,sets=0,sec=0,vol=0,volN=0,rp=[],mv={},blkMin=0;
+  items.forEach(i=>{if(isBlk(i)){blkMin+=blockMin(i);return;}const e=exById(i.ex);if(!e)return;nEx++;const n=+i.sets||0;sets+=n;
+    const reps=numLead(i.reps),ld=numLead(i.load)||(i.pct?calcLoad(i.ex,i.pct):null);
+    sec+=n*(40+restSec(i.rest));
+    if(n&&reps&&ld){vol+=n*reps*ld;volN++;}
+    const r=numLead(i.rpe);if(r)rp.push(r);
+    if(!e.phase&&e.move)mv[e.move]=(mv[e.move]||0)+n;});
+  const mins=blkMin?Math.round(blkMin):Math.round(sec/60);
+  const tot=Object.values(mv).reduce((a,b)=>a+b,0);
+  const stack=tot?Object.entries(mv).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<i title="${esc(k)}: ${v} sets" style="flex:${v};background:${(MOVES.find(m=>m.id===k)||{color:'#888'}).color}"></i>`).join(''):'';
+  const miss=tot&&Object.keys(mv).length>=2&&nEx>=4?HUD_GROUPS.filter(([,ids])=>!ids.some(id=>mv[id])).map(g=>g[0]):[];
+  const cell=(l,v,u)=>`<div><small>${l}</small><b>${v}${u?`<i>${u}</i>`:''}</b></div>`;
+  return `<div class="hud noprint" role="status" aria-label="Workout summary">${cell('Exercises',nEx)}${cell('Working sets',sets)}
+    <div><small>Est. time</small><b>${mins||'\u2014'}${mins?'<i>min</i>':''}</b>${mins?`<span class="hud-s">${blkMin?'from block times':'from sets + rest'}</span>`:''}</div>
+    ${cell('Avg RPE',rp.length?fmtNum(Math.round(rp.reduce((a,b)=>a+b,0)/rp.length*10)/10):'\u2014')}
+    ${cell('Volume load',volN?Math.round(vol).toLocaleString():'\u2014',volN?unit():'')}
+    <div class="hud-bal"><small>Movement balance</small>${stack?`<div class="hud-stack">${stack}</div>`:'<div class="hud-stack empty"></div>'}
+      ${miss.length?`<span class="hud-warn">\u26a0 Not in this session: ${miss.join(', ')}</span>`:(tot?'<span class="hud-ok">Balanced across main patterns</span>':'<span class="hud-s">Add exercises to see balance</span>')}</div></div>`;
+}
 function viewWorkouts(){
   const w=curW();if(w)ui.wid=w.id;
   const sel=`<select id="wsel" style="max-width:260px">${S.workouts.map(x=>`<option value="${x.id}" ${w&&x.id===w.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`;
@@ -2068,15 +2105,13 @@ function viewWorkouts(){
        <details class="rmore"><summary title="More row actions" aria-label="More row actions">${ic('dots')}</summary><div class="rpop"><button data-altadd="${n}">${ic('plus')} Add progression / regression</button><button data-dup="${n}">${ic('copy')} Duplicate row</button><button data-info="${e.id}:${n}">${ic('info')} Exercise details</button><button data-webc="${e.id}">${ic('web')} Show in web</button></div></details></td></tr>${sw}${altRows(i,n,e,curCol)}${ui.alt&&ui.alt.k===i.k?altPicker(i,n,e):''}`;}).join('');
     const rowsHtml=rows+((qb>=0&&!qbh)?qaRow(qb):'');
     const nsel=[...ui.sel].filter(k=>items.some(x=>x.k===k)).length;
-    main=`<div class="bar noprint" style="margin-bottom:10px">${sel}<input id="wname" class="wt" value="${esc(w.name)}">
+    main=`${hudHtml(w,items)}<div class="bar noprint" style="margin-bottom:10px">${sel}<input id="wname" class="wt" value="${esc(w.name)}">
       <button data-wnew>+ New</button><button class="pri" data-ses="start:${w.id}" title="Run this workout on the gym floor with timers and logging">▶ ${sesSaved()&&sesSaved().wid===w.id?'Resume':'Start'}</button><button data-wprint>Print</button>${colsMenu(w)}<button data-pgopen title="Progress this workout by a rule">Progress…</button><details class="wmore"><summary title="More">⋯</summary><div class="wpop"><button data-wdup>Duplicate workout</button><button data-copyfrom>Insert blocks from another workout…</button><button data-keys>Keyboard shortcuts</button><button class="danger" data-wdel>Delete workout</button></div></details></div>
       <div class="bar noprint" style="margin-bottom:8px"><button data-bnew>+ Block</button><button data-bgroup ${nsel?'':'disabled'}>Group ${nsel||''} into a block</button>
         <span class="meta">Tick exercises to group them · drag to reorder · click a block to add into it</span><details class="hint"><summary title="How the builder works">?</summary><div class="hintpop"><b>How it works</b><p>Tick exercises, then <i>Group into a block</i>. Labels follow the block automatically (A1, A2 in the first block, B1, B2 in the second); click a label to change it.</p><p>Drag any exercise to reorder it. Drop it on a block header to join that block, or on the dashed strip at the bottom to start a new one.</p><p>Click a block to make it the target for <b>+</b> in the sidebar. Ctrl+Z undoes the last change.</p><p><b>Icons:</b> ☆ save block as template · ✎ notes · ▾ collapse · ⧉ duplicate · ↑ ↓ move or swap · ✕ remove. On iPad, drag from the ⠇ handle to reorder.</p></div></details></div>
       ${nsel?`<div class="bar noprint bulk"><b>${nsel} selected</b><label>Sets<input id="bk_sets" type="number" min="1"></label><label>Reps<input id="bk_reps"></label><label>Rest<input id="bk_rest"></label><button data-bulkapply>Apply</button><button data-bulkp="reps">+1 rep</button><button data-bulkp="sets">+1 set</button><button data-bulkdup>Duplicate</button><button class="danger" data-bulkdel>Remove</button><button data-bulkclear>Clear</button></div>`:''}
       <div id="wzone" class="wzone">${items.length?`<table><tbody>${rowsHtml}<tr class="newzone noprint"><td colspan="9">Drop an exercise here to start a new block</td></tr></tbody></table>`:`<div class="emptycard"><div class="eic">＋</div><b>This workout is empty</b><p>Add exercises from the sidebar, start a block, or reuse one you saved.</p><div class="ebtn"><button class="pri" data-bnew>+ Add a block</button><button data-sbtab="tpl">Start from a template${(S.templates||[]).length?' ('+S.templates.length+')':''}</button></div></div>`}</div>
-      <div class="meta" style="margin:10px 0"><b>${nEx}</b> exercises · <b>${totalSets}</b> sets · <b>${bn}</b> blocks${totalMin?` · block time <b>${Math.round(totalMin*10)/10} min</b>`:''}</div>
-      <div class="meta" style="margin:10px 0">Trait coverage (primary): ${Object.keys(cov).map(k=>chip(trById(k)).replace('</span>',` ×${cov[k]}</span>`)).join('')||'—'}</div>
-      <div class="meta" style="margin-bottom:10px">Movement coverage (training only): ${Object.keys(mcov).map(k=>`<span class="chip" style="--c:${MOVES.find(m=>m.id===k)?.color||'#888'}">${esc(k)} ×${mcov[k]}</span>`).join('')||'—'}</div>`;
+      <div class="meta" style="margin:10px 0">Trait coverage (primary): ${Object.keys(cov).map(k=>chip(trById(k)).replace('</span>',` ×${cov[k]}</span>`)).join('')||'—'}</div>`;
   }
   return `<div class="wb"><div>${main}</div>${sbPanel()}</div><button class="sbfab noprint" data-sbopen>+ Add exercise</button>${drawerHtml()}`;
 }
