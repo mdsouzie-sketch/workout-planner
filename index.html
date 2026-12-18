@@ -711,6 +711,28 @@ html body #wzone tr.blk.bopen td{border-radius:4px 4px 0 0!important}
 html body #wzone tr.colhd td{box-shadow:inset 3px 0 0 var(--bc,var(--gold)),inset -1px 0 0 var(--rule)!important}
 html body #wzone tr.xr:not([style*="--g:transparent"]){box-shadow:inset 3px 0 0 var(--g),inset -1px 0 0 var(--rule)!important}
 html body #wzone tr.qadd td{box-shadow:inset 3px 0 0 var(--bc,var(--gold)),inset -1px 0 0 var(--rule),inset 0 -1px 0 var(--rule)!important;border-radius:0 0 4px 4px!important}
+/* one-line block header */
+html body #wzone .bh1{flex-wrap:wrap;gap:8px 10px;padding-bottom:0}
+html body #wzone .bh1 .btw{flex:0 0 auto;min-width:0}
+html body #wzone .bh1 input.bt{width:auto!important;max-width:240px}
+html body #wzone .bh1 .bopts{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0}
+html body #wzone .bh1 .bpill{margin:0;padding:4px 12px}
+html body #wzone .bh1 input.bm{width:74px!important;border-radius:99px!important;text-align:center}
+html body #wzone .bh1 .bsum{margin-left:auto;text-transform:uppercase;letter-spacing:.1em;white-space:nowrap}
+/* iPad / narrow */
+@media (max-width:1100px){
+  html body header h1{display:none}
+  html body header nav button{padding-left:9px;padding-right:9px}
+}
+@media (max-width:900px){
+  html body .hud{grid-template-columns:repeat(4,minmax(0,1fr))}
+  html body .hud .hud-bal{grid-column:1/-1}
+  html body #wzone .bh1 .bctl{margin-left:auto;order:2}
+  html body #wzone .bh1 .bopts{order:3;flex-basis:100%}
+  html body #wzone .bh1 .bopts{padding-left:46px}
+  html body #wzone .bh1 .bsum{order:4;margin-left:0;flex-basis:100%;padding-left:46px}
+}
+html.touch body #wzone tr.xr td.c-reps input{padding-left:2px!important;padding-right:2px!important;text-align:center}
 .bh1{align-items:center!important;padding-bottom:18px}
 button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 html.touch #wzone tr.xr td button{min-width:40px;min-height:40px}
@@ -2218,10 +2240,9 @@ function viewWorkouts(){
         const pre=(qb>=0&&!qbh)?qaRow(qb):'';qb=n;qbh=!!i.collapsed;
         return pre+`<tr class="blk${i.k===ui.activeBlock?' act':''}${inBlk.length&&!i.collapsed?' bopen':''}" data-ri="${n}" data-dragblk="${n}" style="--bc:${col}"><td colspan="9" data-bact="${n}"><div class="bh1">
           <span class="grab noprint" data-dragblk="${n}" title="Drag the whole block">\u283f</span><span class="bnum">${bn}</span>
-          <div class="btw"><input class="bt" value="${esc(i.title)}" placeholder="Block title" data-bf="${n}:title">
-            <span class="meta bsum">${inBlk.length} exercise${inBlk.length===1?'':'s'} \u00b7 ${sets} sets${restPill(inBlk)}${blkSame&&trById(blkSame)?' \u00b7 '+esc(trById(blkSame).name):''}${i.k===ui.activeBlock?'<span class="adtag noprint">Adding here</span>':''}</span></div>
-          <div class="bopts"><label class="bl">Time<input class="bm" value="${esc(i.time)}"${auto} data-bf="${n}:time"></label>
-          <select class="bf noprint" data-bf="${n}:fmt">${FMTS.map(([k,l])=>`<option value="${k}" ${f===k?'selected':''}>${l}</option>`).join('')}</select>${ff}</div>
+          <div class="btw"><input class="bt" value="${esc(i.title)}" size="${Math.max(6,String(i.title||'').length+1)}" placeholder="Block title" data-bf="${n}:title"></div>
+          <div class="bopts"><select class="bf noprint" data-bf="${n}:fmt">${FMTS.map(([k,l])=>`<option value="${k}" ${f===k?'selected':''}>${l}</option>`).join('')}</select>${ff}${restPill(inBlk)}<label class="bl">Time<input class="bm" value="${esc(i.time)}" placeholder="auto" data-bf="${n}:time"></label>${i.k===ui.activeBlock?'<span class="adtag noprint">Adding here</span>':''}</div>
+          <span class="meta bsum">${sets} sets${sets?' \u00b7 ~'+Math.round(blockMin(i)||inBlk.reduce((m,x)=>m+(+x.sets||0)*(40+restSec(x.rest)),0)/60)+' min':''}${blkSame&&trById(blkSame)?' \u00b7 '+esc(trById(blkSame).name):''}</span>
           <span class="bctl noprint"><button data-bnotes="${n}" title="Block notes" aria-label="Block notes">${ic('pen')}${i.notes?'<i class="ndot"></i>':''}</button><button data-bcol="${n}" title="Collapse or expand" aria-label="Collapse or expand">${ic(i.collapsed?'chevr':'chevd')}</button><button data-bmv="${n}:-1" title="Move block up" aria-label="Move block up">${ic('up')}</button><button data-bmv="${n}:1" title="Move block down" aria-label="Move block down">${ic('down')}</button>
             <details class="bmore"><summary title="More block actions" aria-label="More block actions">${ic('dots')}</summary><div class="rpop"><button data-btpl="${n}">${ic('star')} Save as template</button><button data-bdup="${n}">${ic('copy')} Duplicate block</button><div class="rsw"><span class="rswh">${ic('palette')} Colour</span><div class="swatches">${SWATCHES.map(c=>`<button type="button" class="swb${c.toLowerCase()===String(col).toLowerCase()?' on':''}" style="background:${c}" data-bcolor="${n}:${c}" title="Use this colour" aria-label="Colour ${c}"></button>`).join('')}<label class="swc" title="Pick any colour"><input type="color" class="bcol" value="${col}" data-bf="${n}:color" aria-label="Custom block colour"></label></div></div><button data-bdel="${n}" title="Keeps the exercises. They join the block above (Undo available)">${ic('chevd')} Remove heading, keep exercises</button><button class="danger" data-bkill="${n}" title="Deletes the block and everything in it (Undo available)">${ic('x')} Delete block and exercises</button></div></details></span></div>
           ${i.notesOpen?`<textarea class="bn" data-bf="${n}:notes" placeholder="Block notes: format, cues, e.g. log your top set">${esc(i.notes)}</textarea>`
