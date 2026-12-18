@@ -694,6 +694,10 @@ td select.bf{appearance:none;-webkit-appearance:none;border:1px solid color-mix(
 td input.bm,td input.bff{border:1px solid color-mix(in srgb,var(--bc,var(--gold)) 40%,transparent)!important}
 td input.bm::placeholder,td input.bff::placeholder{color:var(--muted);opacity:.9}
 .bh1{align-items:center!important;padding-bottom:18px}
+button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+html.touch #wzone tr.xr td button{min-width:40px;min-height:40px}
+html.touch .hint summary{min-width:36px;min-height:36px;display:inline-flex;align-items:center;justify-content:center}
+.libmore{display:block;margin:10px auto 18px}
 .bh1>.bnum,.bh1>.grab,.bh1>.bopts,.bh1>.bctl{margin-top:0!important}
 .btw{position:relative}
 .btw .bsum{position:absolute;left:0;top:100%;margin-top:-5px!important;padding:0 8px}
@@ -1805,6 +1809,16 @@ const chips=ex=>ex.traits.map(id=>chip(trById(id))).join('');
 const lvl=n=>'●'.repeat(n)+'○'.repeat(5-n);
 
 /* ---------- render ---------- */
+const A11Y_LBL={wnew:'New workout',bnew:'Add block',wdel:'Delete workout',wdup:'Duplicate workout',fav:'Toggle favourite',sbclose:'Close exercise list',sbopen:'Open exercise list',tdel:'Drop trait'};
+function a11yPass(){
+  document.querySelectorAll('button:not([aria-label]),summary:not([aria-label])').forEach(b=>{
+    if((b.textContent||'').trim().length>1&&!/^[\u2191\u2193\u2715\u22ef\u2606\u2605\u270e\u25be\u29c9+\u00d7?]$/.test((b.textContent||'').trim()))return;
+    let l=b.getAttribute('title');
+    if(!l){for(const k of Object.keys(b.dataset)){if(A11Y_LBL[k]){l=A11Y_LBL[k];break;}}}
+    if(!l){const t=(b.textContent||'').trim();l=({'\u2191':'Move up','\u2193':'Move down','\u2715':'Remove','\u00d7':'Remove','\u22ef':'More actions','+':'Add','\u2606':'Favourite','\u2605':'Favourite','\u270e':'Edit notes','\u25be':'Collapse','\u29c9':'Duplicate','?':'Help'})[t];}
+    if(l)b.setAttribute('aria-label',l);
+  });
+}
 function render(){
   const _sb=document.querySelector('.exsb'),_st=_sb?_sb.scrollTop:0;
 const NAVI={library:'<path d="M4 5h4v14H4zM10 5h4v14h-4zM16 6l4-1 2 13-4 1z"/>',workouts:'<path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/>',week:'<rect x="4" y="5" width="16" height="15" rx="1"/><path d="M4 10h16M9 3v4M15 3v4"/>',programs:'<path d="M3 17l5-6 4 3 4-7 5 5"/>',history:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',web:'<circle cx="6" cy="12" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="M8 11l8-4M8 13l8 4"/>',traits:'<circle cx="8" cy="8" r="3"/><circle cx="16" cy="16" r="3"/>'};
@@ -1815,6 +1829,7 @@ const NAVI={library:'<path d="M4 5h4v14H4zM10 5h4v14h-4zM16 6l4-1 2 13-4 1z"/>',
   if(ui.tab==='web')webMount();
   if(ui.drawer&&ui.tab!=='workouts')$('#app').insertAdjacentHTML('beforeend',drawerHtml());
   if(ui.qaFocus!=null){const q=document.querySelector('.qa[data-qa="'+ui.qaFocus+'"]');if(q)q.focus({preventScroll:true});ui.qaFocus=null;}
+  a11yPass();
   if(ui.flashK){const r=document.querySelector('tr[data-k="'+ui.flashK+'"]');if(r){r.scrollIntoView({block:'nearest',behavior:'smooth'});r.classList.add('flash');}ui.flashK=null;}
 }
 
@@ -1853,13 +1868,15 @@ function viewLibrary(){
   const lrow=e=>{const g=gs.find(x=>x.id===M.primary(e));const up=progOf(e.id).length,dn=regOf(e.id).length;
     return `<div class="lrow" data-open="${e.id}" style="--c:${g?.color||'var(--accent)'}"><button class="favb${qc.fav.has(e.id)?' on':''}" data-fav="${e.id}" aria-label="Favourite">${qc.fav.has(e.id)?'\u2605':'\u2606'}</button><b>${esc(e.name)}</b><span class="ltr">${e.traits.slice(0,3).map(id=>trById(id)).filter(Boolean).map(t=>`<i class="dot" style="--c:${t.color}" title="${esc(t.name)}"></i>`).join('')}</span><span class="meta lmv">${esc(e.phase?'Warm-up':e.move||'')}</span><span class="lvl">${lvl(e.level)}</span><span class="meta lln">${dn?'\u2193'+dn:''} ${up?'\u2191'+up:''}</span></div>`;};
   const item=ui.libView==='list'?lrow:card,wrapC=ui.libView==='list'?'llist':'grid';
+  const lk=[sel,q,ui.by,ui.show,ui.attn,ui.group].join('|');if(ui.libK!==lk){ui.libK=lk;ui.libN=120;ui.libOpen={};}
+  const GCAP=48;
   let body;
   if(!list.length)body='<div class="empty">No exercises match.</div>';
   else if(ui.group&&sel==='all'&&!q){
     body=gs.map(g=>{const l=list.filter(e=>M.primary(e)===g.id);
-      return l.length?`<div class="group-h"><i class="dot" style="--c:${g.color}"></i>${esc(g.name)}<small>${l.length}${M.sub?' ('+M.sub+')':''}</small></div><div class="${wrapC}">${l.map(item).join('')}</div>`:'';}).join('')
+      return l.length?`<div class="group-h"><i class="dot" style="--c:${g.color}"></i>${esc(g.name)}<small>${l.length}${M.sub?' ('+M.sub+')':''}</small></div><div class="${wrapC}">${(ui.libOpen[g.id]?l:l.slice(0,GCAP)).map(item).join('')}</div>${(!ui.libOpen[g.id]&&l.length>GCAP)?`<button class="libmore" data-libmore="${esc(g.id)}">Show all ${l.length} in ${esc(g.name)}</button>`:''}`:'';}).join('')
       +(list.some(isNone)?`<div class="group-h">${M.none||'Other'}</div><div class="${wrapC}">${list.filter(isNone).map(item).join('')}</div>`:'');
-  } else body=`<div class="${wrapC}">${list.map(item).join('')}</div>`;
+  } else body=`<div class="${wrapC}">${list.slice(0,ui.libN).map(item).join('')}</div>${list.length>ui.libN?`<button class="libmore" data-libmore="*">Show more (${list.length-ui.libN} left)</button>`:''}`;
   return `<div class="layout">${side}<div>
     <div class="bar noprint"><button class="filtbtn" data-filt>Filters${nAct?' ('+nAct+')':''}</button><input type="search" id="q" placeholder="Search name, movement, equipment…" value="${esc(ui.q)}">
     <label class="meta"><input type="checkbox" id="grp" ${ui.group?'checked':''} style="width:auto"> group by ${M.head.toLowerCase()}</label>
@@ -2112,6 +2129,7 @@ function looseBanner(items){
   if(!n)return '';
   return `<div class="loose noprint"><span><b>${n} exercise${n===1?'':'s'}</b> ${n===1?'isn\u2019t':'aren\u2019t'} in a block, so ${n===1?'it':'they'} sit above the first block.</span><button data-wraploose>Group into a block</button></div>`;
 }
+document.addEventListener('click',ev=>{const m=ev.target.closest('[data-libmore]');if(!m)return;const k=m.dataset.libmore;if(k==='*')ui.libN+=240;else ui.libOpen[k]=true;render();});
 function toggleFocus(){ui.focus=!ui.focus;ui.sbOpen=false;try{localStorage.setItem('wp_focus',ui.focus?'1':'0');}catch(e){}render();}
 document.addEventListener('click',ev=>{
   const f=ev.target.closest('[data-focus]');if(f){toggleFocus();return;}
@@ -2682,8 +2700,17 @@ document.addEventListener('wheel',ev=>{const svg=ev.target.closest&&ev.target.cl
   const r=svg.getBoundingClientRect();webZoomAt(ev.deltaY<0?1.12:.89,ev.clientX-r.left,ev.clientY-r.top);},{passive:false});
 
 /* ---------- smart defaults, history, duplicate, bulk, quick-add, drawer, shortcuts ---------- */
+function phaseDef(id,it,at){
+  const e=exById(id)||{},bi=blockOf(it,(at==null?it.length:at)-1),t=bi>=0?String(it[bi].title||''):'';
+  const tn=(e.traits||[]).map(x=>{const r=trById(x);return r?r.name:'';}).join(' ');
+  if(e.phase||/warm|prep|activat|mobil|prime/i.test(t))return {sets:2,reps:'8',rest:'30s'};
+  if(/power|jump|plyo|speed|sprint|reactive|elastic/i.test(t)||(!t&&/power|speed|elastic|reactive/i.test(tn)))return {sets:3,reps:'4',rest:'90s'};
+  if(/strength/i.test(t))return {sets:4,reps:'5',rest:'2 min'};
+  return null;
+}
 function defaultsFor(id,it,at){
   for(let wi=S.workouts.length-1;wi>=0;wi--){const a=S.workouts[wi].items;for(let j=a.length-1;j>=0;j--)if(a[j].ex===id)return {sets:a[j].sets,reps:a[j].reps,rest:a[j].rest,x:xfOf(a[j])};}
+  const pd=phaseDef(id,it,at);if(pd)return pd;
   let j=(at==null?it.length:at)-1;if(j>=0&&!isBlk(it[j])&&exById(it[j].ex))return {sets:it[j].sets,reps:it[j].reps,rest:it[j].rest};
   return {sets:3,reps:'8',rest:'90s'};
 }
