@@ -603,7 +603,7 @@ tr.blk:hover .bcol,tr.blk.act .bcol,.bctl .bcol:focus{opacity:1}
 .prc.empty{border-style:dashed}.prc.now{outline:2px solid var(--gold)}
 .prbanner{display:flex;gap:10px;align-items:center;margin:0 0 12px;padding:8px 12px;border:1px solid var(--rule);border-left:4px solid var(--c);border-radius:10px;background:var(--card);font-size:13px}
 @media (max-width:700px){.prph{grid-template-columns:18px 1fr 60px}.prph select,.prph .prx{grid-column:2/-1}}
-.hud{display:grid;grid-template-columns:repeat(5,auto) minmax(180px,1fr);position:sticky;top:64px;z-index:4;margin:0 0 12px;background:var(--card);border:1px solid var(--rule);border-radius:var(--r,10px);overflow:hidden}
+.hud{display:grid;grid-template-columns:repeat(var(--hn,5),auto) minmax(180px,1fr);position:sticky;top:64px;z-index:4;margin:0 0 12px;background:var(--card);border:1px solid var(--rule);border-radius:var(--r,10px);overflow:hidden}
 .hud>div{padding:8px 16px;border-right:1px solid var(--rule);min-width:0}.hud>div:last-child{border-right:0}
 .hud small{display:block;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 .hud b{font-size:22px;font-weight:300;font-variant-numeric:tabular-nums;line-height:1.2}.hud b i{font-size:11px;color:var(--muted);font-style:normal;margin-left:3px}
@@ -666,6 +666,33 @@ header nav button{font-family:var(--fh);letter-spacing:.1em}
 #wzone tr.xr td.nm b{font-weight:600;font-size:15px}
 .bh1 .bm,.bh1 .bff{font-family:var(--fn);font-size:12px}
 td input.bm{width:150px!important}
+/* ===== builder polish ===== */
+.wtop{display:flex;gap:12px;align-items:center;margin:0 0 8px}
+.wtl{display:flex;gap:8px;align-items:center;flex:1;min-width:0}
+.wtl select{max-width:200px;flex:0 1 200px}
+.wtl input.wt{flex:1 1 auto;min-width:0;max-width:none!important}
+.ibtn{width:34px;height:34px;padding:0!important;border-radius:6px;font-size:18px;line-height:1;flex:none}
+.wact{display:flex;gap:8px;align-items:center;flex:none}
+.wact button.on{border-color:var(--gold);color:var(--gold)}
+.wtools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px;padding:6px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.wtl2{display:flex;gap:8px;align-items:center;flex:1;min-width:0;flex-wrap:wrap}
+.wtr{display:flex;gap:6px;align-items:center;flex:none}
+@media (max-width:1300px){.wthint{display:none}}
+@media (max-width:700px){.wtop{flex-wrap:wrap}.wtl{flex-basis:100%}.wtr{flex-wrap:wrap}}
+.loose{display:flex;gap:12px;align-items:center;justify-content:space-between;margin:0 0 10px;padding:8px 12px;border:1px solid color-mix(in srgb,#d9a441 45%,var(--rule));border-left:3px solid #d9a441;border-radius:6px;background:color-mix(in srgb,#d9a441 8%,var(--card));font-size:13px}
+.hud-add{border:1px dashed var(--rule);border-radius:99px;padding:3px 10px;font-size:11px;color:var(--gold);background:none;margin-top:4px}
+/* focus mode: exercise list becomes a slide-over */
+@media (min-width:1101px){
+  .wb.focus{grid-template-columns:minmax(0,1fr)}
+  .wb.focus .exsb{position:fixed!important;right:0;top:0!important;bottom:0;width:400px;max-height:none!important;border-radius:0!important;z-index:60;transform:translateX(105%);transition:transform .2s;border:1px solid var(--rule)!important;box-shadow:-14px 0 34px rgba(0,0,0,.45)}
+  .wb.focus .exsb.open{transform:none}
+  .wb.focus .sbclose{display:block;margin-left:auto;margin-bottom:8px;border-color:var(--gold);color:var(--gold)}
+  .wb.focus+.sbfab{display:block;position:fixed;right:20px;bottom:20px;z-index:40;border-radius:99px;padding:12px 20px;background:var(--gold);border-color:var(--gold);font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+}
+/* block header controls: match the theme instead of OS widgets */
+td select.bf{appearance:none;-webkit-appearance:none;border:1px solid color-mix(in srgb,var(--bc,var(--gold)) 40%,transparent);border-radius:99px;padding:5px 28px 5px 12px;color:var(--ink);font-size:12px;background:color-mix(in srgb,var(--bc,var(--gold)) 12%,transparent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23999' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 11px center}
+td input.bm,td input.bff{border:1px solid color-mix(in srgb,var(--bc,var(--gold)) 40%,transparent)!important}
+td input.bm::placeholder,td input.bff::placeholder{color:var(--muted);opacity:.9}
 .bh1{align-items:center!important;padding-bottom:18px}
 .bh1>.bnum,.bh1>.grab,.bh1>.bopts,.bh1>.bctl{margin-top:0!important}
 .btw{position:relative}
@@ -2077,6 +2104,25 @@ function altPicker(i,n,e){
     ${grp('Progressions (harder)',up)}${grp('Regressions (easier)',dn)}${(!up.length&&!dn.length)?'<div class="meta">No linked progressions or regressions for this exercise. Search for any exercise instead.</div>':''}
     <div class="ap-s"><input class="altq" data-altq="${n}" placeholder="Search any exercise to add as an option…" autocomplete="off" aria-label="Search exercises to add as an option"><div class="altres"></div></div></td></tr>`;
 }
+/* ---------- builder polish: focus mode, loose-exercise banner ---------- */
+try{ui.focus=localStorage.getItem('wp_focus')==='1';}catch(e){ui.focus=false;}
+function looseBanner(items){
+  if(!items.some(isBlk))return '';
+  let n=0;for(const x of items){if(isBlk(x))break;if(exById(x.ex))n++;}
+  if(!n)return '';
+  return `<div class="loose noprint"><span><b>${n} exercise${n===1?'':'s'}</b> ${n===1?'isn\u2019t':'aren\u2019t'} in a block, so ${n===1?'it':'they'} sit above the first block.</span><button data-wraploose>Group into a block</button></div>`;
+}
+function toggleFocus(){ui.focus=!ui.focus;ui.sbOpen=false;try{localStorage.setItem('wp_focus',ui.focus?'1':'0');}catch(e){}render();}
+document.addEventListener('click',ev=>{
+  const f=ev.target.closest('[data-focus]');if(f){toggleFocus();return;}
+  const h=ev.target.closest('[data-hudcols]');if(h){ui.colsOpen=true;render();const d=document.querySelector('details.colsm');if(d)d.scrollIntoView({block:'nearest'});return;}
+  const l=ev.target.closest('[data-wraploose]');if(l){const w=curW();if(!w)return;pushUndo('Grouped loose exercises');const b=mkBlock(w.items,'Main');w.items.unshift(b);ui.activeBlock=b.k;save();render();}
+});
+document.addEventListener('keydown',ev=>{
+  if(ev.key!=='\\'||ev.ctrlKey||ev.metaKey||ev.altKey||ui.tab!=='workouts')return;
+  const t=ev.target;if(t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable))return;
+  ev.preventDefault();toggleFocus();
+});
 /* ---------- builder HUD strip ---------- */
 function restSec(v){const t=String(v||'').toLowerCase();let m;
   if((m=t.match(/(\d+):(\d{2})/)))return +m[1]*60+ +m[2];
@@ -2097,10 +2143,9 @@ function hudHtml(w,items){
   const stack=tot?Object.entries(mv).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<i title="${esc(k)}: ${v} sets" style="flex:${v};background:${(MOVES.find(m=>m.id===k)||{color:'#888'}).color}"></i>`).join(''):'';
   const miss=tot&&Object.keys(mv).length>=2&&nEx>=4?HUD_GROUPS.filter(([,ids])=>!ids.some(id=>mv[id])).map(g=>g[0]):[];
   const cell=(l,v,u)=>`<div><small>${l}</small><b>${v}${u?`<i>${u}</i>`:''}</b></div>`;
-  return `<div class="hud noprint" role="status" aria-label="Workout summary">${cell('Exercises',nEx)}${cell('Working sets',sets)}
+  return `<div class="hud noprint" style="--hn:${2+1+(rp.length?1:0)+(volN?1:0)+((!rp.length&&!volN&&nEx)?1:0)}" role="status" aria-label="Workout summary">${cell('Exercises',nEx)}${cell('Working sets',sets)}
     <div><small>Est. time</small><b>${mins||'\u2014'}${mins?'<i>min</i>':''}</b>${mins?`<span class="hud-s">${blkMin?'from block times':'from sets + rest'}</span>`:''}</div>
-    ${cell('Avg RPE',rp.length?fmtNum(Math.round(rp.reduce((a,b)=>a+b,0)/rp.length*10)/10):'\u2014')}
-    ${cell('Volume load',volN?Math.round(vol).toLocaleString():'\u2014',volN?unit():'')}
+    ${rp.length?cell('Avg RPE',fmtNum(Math.round(rp.reduce((a,b)=>a+b,0)/rp.length*10)/10)):''}${volN?cell('Volume load',Math.round(vol).toLocaleString(),unit()):''}${(!rp.length&&!volN&&nEx)?'<div><small>Intensity</small><button class="hud-add" data-hudcols title="Turn on the load and RPE columns">+ Add load / RPE</button></div>':''}
     <div class="hud-bal"><small>Movement balance</small>${stack?`<div class="hud-stack">${stack}</div>`:'<div class="hud-stack empty"></div>'}
       ${miss.length?`<span class="hud-warn">\u26a0 Not in this session: ${miss.join(', ')}</span>`:(tot?'<span class="hud-ok">Balanced across main patterns</span>':'<span class="hud-s">Add exercises to see balance</span>')}</div></div>`;
 }
@@ -2112,7 +2157,7 @@ function viewWorkouts(){
     const items=wItems(w);
     const cov={},mcov={};
     items.forEach(i=>{const e=exById(i.ex);if(!e)return;if(e.traits[0])cov[e.traits[0]]=(cov[e.traits[0]]||0)+1;if(e.move&&!e.phase)mcov[e.move]=(mcov[e.move]||0)+1;});
-    let num=0,hidden=false,totalSets=0,totalMin=0,nEx=0,bn=0,curCol='transparent',bLet='',pos=0,qb=-1,qbh=false;
+    let blkSame=null;let num=0,hidden=false,totalSets=0,totalMin=0,nEx=0,bn=0,curCol='transparent',bLet='',pos=0,qb=-1,qbh=false;
     const qaRow=bi=>`<tr class="qadd noprint" style="--bc:${items[bi].color||BLK_COL[(items.slice(0,bi+1).filter(isBlk).length-1)%BLK_COL.length]}"><td><input class="qa" data-qa="${bi}" placeholder="+ Add exercise to ${esc(items[bi].title||'this block')}\u2026" autocomplete="off" aria-label="Quick add exercise to ${esc(items[bi].title||'block')}"><div class="qares" hidden></div></td></tr>`;
     const jn=new Map();
     items.forEach((x,n)=>{if(isBlk(x)||!exById(x.ex))return;const b=blockOf(items,n),bl=b>=0?items[b]:null,cyc=bl&&['circuit','emom','amrap','every'].includes(bl.fmt);
@@ -2123,6 +2168,7 @@ function viewWorkouts(){
       if(isBlk(i)){
         bn++;const col=i.color||BLK_COL[(bn-1)%BLK_COL.length];curCol=col;totalMin+=blockMin(i);hidden=!!i.collapsed;bLet=blockLetter(bn);pos=0;
         const end=blockEnd(items,n),inBlk=items.slice(n+1,end).filter(x=>!isBlk(x));
+        {const tr=inBlk.map(x=>exById(x.ex)).filter(Boolean).map(e=>e.traits[0]||'');blkSame=tr.length>1&&tr.every(t=>t&&t===tr[0])?tr[0]:null;}
         const sets=inBlk.reduce((a,x)=>a+(+x.sets||0),0);
         const f=i.fmt||'';
         const ff=f==='circuit'?`<label class="bl">Rounds<input class="bff" value="${esc(i.rounds)}" placeholder="3" data-bf="${n}:rounds"></label>`
@@ -2134,7 +2180,7 @@ function viewWorkouts(){
         return pre+`<tr class="blk${i.k===ui.activeBlock?' act':''}${inBlk.length&&!i.collapsed?' bopen':''}" data-ri="${n}" data-dragblk="${n}" style="--bc:${col}"><td colspan="9" data-bact="${n}"><div class="bh1">
           <span class="grab noprint" data-dragblk="${n}" title="Drag the whole block">\u2807</span><span class="bnum">${bn}</span>
           <div class="btw"><input class="bt" value="${esc(i.title)}" placeholder="Block title" data-bf="${n}:title">
-            <span class="meta bsum">${inBlk.length} exercise${inBlk.length===1?'':'s'} \u00b7 ${sets} sets${i.k===ui.activeBlock?'<span class="adtag noprint">Adding here</span>':''}</span></div>
+            <span class="meta bsum">${inBlk.length} exercise${inBlk.length===1?'':'s'} \u00b7 ${sets} sets${blkSame&&trById(blkSame)?' \u00b7 '+esc(trById(blkSame).name):''}${i.k===ui.activeBlock?'<span class="adtag noprint">Adding here</span>':''}</span></div>
           <div class="bopts"><label class="bl">Time<input class="bm" value="${esc(i.time)}"${auto} data-bf="${n}:time"></label>
           <select class="bf noprint" data-bf="${n}:fmt">${FMTS.map(([k,l])=>`<option value="${k}" ${f===k?'selected':''}>${l}</option>`).join('')}</select>${ff}</div>
           <span class="bctl noprint"><button data-bnotes="${n}" title="Block notes" aria-label="Block notes">${ic('pen')}${i.notes?'<i class="ndot"></i>':''}</button><button data-bcol="${n}" title="Collapse or expand" aria-label="Collapse or expand">${ic(i.collapsed?'chevr':'chevd')}</button><button data-bmv="${n}:-1" title="Move block up" aria-label="Move block up">${ic('up')}</button><button data-bmv="${n}:1" title="Move block down" aria-label="Move block down">${ic('down')}</button>
@@ -2152,22 +2198,19 @@ function viewWorkouts(){
       const nmA=esc(e.name);
       const jj=jn.get(n),lh=lastOther(i.ex,w);
       return `<tr class="xr${wcols(w).length?' hx':''}${jj?' jx':''}${jj&&jj.p?' jp':''}${jj&&jj.nx?' jnx':''}" data-ri="${n}" data-dragrow="${n}" data-k="${i.k}" style="--g:${curCol};--xn:${wcols(w).length}"><td class="gc"><span class="grab noprint" data-dragrow="${n}" title="Drag to reorder (drag several ticked ones together)">\u2807</span><input type="checkbox" class="noprint" data-sel="${i.k}" aria-label="Select ${nmA}" ${ui.sel.has(i.k)?'checked':''}></td>
-      <td class="c-num">${num}</td><td class="nm" data-ract="${n}">${lab?`<span class="gb" data-grpedit="${n}" title="Click to change the group label (A1, B2\u2026)" style="--gc:${curCol}">${esc(lab)}</span>`:''}<b data-info="${e.id}:${n}" title="Open exercise details">${nmA}</b><div>${chips(e)}</div><span class="lvl">${lvl(e.level)}</span>${lh?`<span class="last" title="Last used in ${esc(lh.wn)}">last ${esc(lh.txt)}</span>`:''}</td>
+      <td class="c-num">${num}</td><td class="nm" data-ract="${n}">${lab?`<span class="gb" data-grpedit="${n}" title="Click to change the group label (A1, B2\u2026)" style="--gc:${curCol}">${esc(lab)}</span>`:''}<b data-info="${e.id}:${n}" title="Open exercise details">${nmA}</b><div>${blkSame&&e.traits[0]===blkSame?'':chips(e)}</div><span class="lvl" title="Level ${e.level} of 5">${lvl(e.level)}</span>${lh?`<span class="last" title="Last used in ${esc(lh.wn)}">last ${esc(lh.txt)}</span>`:''}</td>
       <td class="c-sets" data-l="Sets"><input type="number" min="1" inputmode="numeric" enterkeyhint="next" value="${i.sets}" aria-label="Sets for ${nmA}" data-wf="${n}:sets"></td><td class="c-reps" data-l="Reps"><input value="${esc(i.reps)}" aria-label="Reps for ${nmA}" data-wf="${n}:reps"></td>
       <td class="c-rest" data-l="Rest"><input value="${esc(i.rest)}" aria-label="Rest for ${nmA}" data-wf="${n}:rest"></td><td class="c-note"><input value="${esc(i.note)}" placeholder="Add a note" aria-label="Note for ${nmA}" data-wf="${n}:note"></td>${xCells(w,i,n,nmA)}
       <td class="noprint c-act"><button data-swap="${n}:dn" ${dn.length?'':'disabled'} title="Swap for an easier option (regression)" aria-label="Swap for an easier option">${ic('down')}</button><button data-swap="${n}:up" ${up.length?'':'disabled'} title="Swap for a harder option (progression)" aria-label="Swap for a harder option">${ic('up')}</button><button data-altadd="${n}" title="Add a progression, regression or alternative under this exercise" aria-label="Add a progression or regression">${ic('plus')}</button><button class="danger" data-rm="${n}" title="Remove from workout (Undo available)" aria-label="Remove from workout">${ic('x')}</button>
        <details class="rmore"><summary title="More row actions" aria-label="More row actions">${ic('dots')}</summary><div class="rpop"><button data-altadd="${n}">${ic('plus')} Add progression / regression</button><button data-dup="${n}">${ic('copy')} Duplicate row</button><button data-info="${e.id}:${n}">${ic('info')} Exercise details</button><button data-webc="${e.id}">${ic('web')} Show in web</button></div></details></td></tr>${sw}${altRows(i,n,e,curCol)}${ui.alt&&ui.alt.k===i.k?altPicker(i,n,e):''}`;}).join('');
     const rowsHtml=rows+((qb>=0&&!qbh)?qaRow(qb):'');
     const nsel=[...ui.sel].filter(k=>items.some(x=>x.k===k)).length;
-    main=`${hudHtml(w,items)}<div class="bar noprint" style="margin-bottom:10px">${sel}<input id="wname" class="wt" value="${esc(w.name)}">
-      <button data-wnew>+ New</button><button class="pri" data-ses="start:${w.id}" title="Run this workout on the gym floor with timers and logging">▶ ${sesSaved()&&sesSaved().wid===w.id?'Resume':'Start'}</button><button data-wprint>Print</button>${colsMenu(w)}<button data-pgopen title="Progress this workout by a rule">Progress…</button><details class="wmore"><summary title="More">⋯</summary><div class="wpop"><button data-wdup>Duplicate workout</button><button data-copyfrom>Insert blocks from another workout…</button><button data-keys>Keyboard shortcuts</button><button class="danger" data-wdel>Delete workout</button></div></details></div>
-      <div class="bar noprint" style="margin-bottom:8px"><button data-bnew>+ Block</button><button data-bgroup ${nsel?'':'disabled'}>Group ${nsel||''} into a block</button>
-        <span class="meta">Tick exercises to group them · drag to reorder · click a block to add into it</span><details class="hint"><summary title="How the builder works">?</summary><div class="hintpop"><b>How it works</b><p>Tick exercises, then <i>Group into a block</i>. Labels follow the block automatically (A1, A2 in the first block, B1, B2 in the second); click a label to change it.</p><p>Drag any exercise to reorder it. Drop it on a block header to join that block, or on the dashed strip at the bottom to start a new one.</p><p>Click a block to make it the target for <b>+</b> in the sidebar. Ctrl+Z undoes the last change.</p><p><b>Icons:</b> ☆ save block as template · ✎ notes · ▾ collapse · ⧉ duplicate · ↑ ↓ move or swap · ✕ remove. On iPad, drag from the ⠇ handle to reorder.</p></div></details></div>
+    main=`${hudHtml(w,items)}${looseBanner(items)}<div class="wtop noprint"><div class="wtl">${sel}<button data-wnew class="ibtn" title="New workout" aria-label="New workout">+</button><input id="wname" class="wt" value="${esc(w.name)}"></div><div class="wact"><button data-focus class="${ui.focus?'on':''}" title="Hide the exercise list for more room ( \\ )">${ui.focus?'Show list':'Focus'}</button><button class="pri" data-ses="start:${w.id}" title="Run this workout on the gym floor with timers and logging">▶ ${sesSaved()&&sesSaved().wid===w.id?'Resume':'Start'}</button></div></div><div class="wtools noprint"><span class="wtl2"><button data-bnew>+ Block</button><button data-bgroup ${nsel?'':'disabled'}>Group ${nsel||''} into a block</button><details class="hint"><summary title="How the builder works">?</summary><div class="hintpop"><b>How it works</b><p>Tick exercises, then <i>Group into a block</i>. Labels follow the block automatically (A1, A2 in the first block, B1, B2 in the second); click a label to change it.</p><p>Drag any exercise to reorder it. Drop it on a block header to join that block, or on the dashed strip at the bottom to start a new one.</p><p>Click a block to make it the target for <b>+</b> in the sidebar. Ctrl+Z undoes the last change.</p><p><b>Icons:</b> ☆ save block as template · ✎ notes · ▾ collapse · ⧉ duplicate · ↑ ↓ move or swap · ✕ remove. On iPad, drag from the ⠇ handle to reorder.</p></div></details><span class="meta wthint">Tick to group · drag to reorder · click a block to add into it</span></span><span class="wtr">${colsMenu(w)}<button data-pgopen title="Progress this workout by a rule">Progress…</button><button data-wprint>Print</button><details class="wmore"><summary title="More">⋯</summary><div class="wpop"><button data-wdup>Duplicate workout</button><button data-copyfrom>Insert blocks from another workout…</button><button data-keys>Keyboard shortcuts</button><button class="danger" data-wdel>Delete workout</button></div></details></span></div>
       ${nsel?`<div class="bar noprint bulk"><b>${nsel} selected</b><label>Sets<input id="bk_sets" type="number" min="1"></label><label>Reps<input id="bk_reps"></label><label>Rest<input id="bk_rest"></label><button data-bulkapply>Apply</button><button data-bulkp="reps">+1 rep</button><button data-bulkp="sets">+1 set</button><button data-bulkdup>Duplicate</button><button class="danger" data-bulkdel>Remove</button><button data-bulkclear>Clear</button></div>`:''}
       <div id="wzone" class="wzone">${items.length?`<table><tbody>${rowsHtml}<tr class="newzone noprint"><td colspan="9">Drop an exercise here to start a new block</td></tr></tbody></table>`:`<div class="emptycard"><div class="eic">＋</div><b>This workout is empty</b><p>Add exercises from the sidebar, start a block, or reuse one you saved.</p><div class="ebtn"><button class="pri" data-bnew>+ Add a block</button><button data-sbtab="tpl">Start from a template${(S.templates||[]).length?' ('+S.templates.length+')':''}</button></div></div>`}</div>
       <div class="meta" style="margin:10px 0">Trait coverage (primary): ${Object.keys(cov).map(k=>chip(trById(k)).replace('</span>',` ×${cov[k]}</span>`)).join('')||'—'}</div>`;
   }
-  return `<div class="wb"><div>${main}</div>${sbPanel()}</div><button class="sbfab noprint" data-sbopen>+ Add exercise</button>${drawerHtml()}`;
+  return `<div class="wb${ui.focus?' focus':''}"><div>${main}</div>${sbPanel()}</div><button class="sbfab noprint" data-sbopen>+ Add exercise</button>${drawerHtml()}`;
 }
 
 /* ---------- print layout ---------- */
