@@ -733,6 +733,16 @@ html body #wzone .bh1 .bsum{margin-left:auto;text-transform:uppercase;letter-spa
   html body #wzone .bh1 .bsum{order:4;margin-left:0;flex-basis:100%;padding-left:46px}
 }
 html.touch body #wzone tr.xr td.c-reps input{padding-left:2px!important;padding-right:2px!important;text-align:center}
+.mstrip{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.mchip{display:flex;align-items:center;gap:8px;border:1px solid var(--rule);border-left:3px solid var(--gold);border-radius:4px;padding:6px 8px 6px 10px;background:var(--card);max-width:100%}
+.mchip .meta{max-width:420px}
+.gseg{display:flex!important;flex-direction:row!important;flex-wrap:wrap;gap:4px;margin:10px 0}
+.gseg button{flex:1 1 auto;width:auto!important}
+.gm{border:1px solid var(--rule);border-radius:4px;margin:0 0 8px;padding:10px 12px}
+.gm summary{cursor:pointer;display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
+.gm p{margin:8px 0;font-size:13px;line-height:1.5}
+td.swap .sgp{display:inline-flex;gap:0;margin:0 6px 4px 0}
+td.swap .sgp button+button{font-size:11px;color:var(--gold)}
 .bh1{align-items:center!important;padding-bottom:18px}
 button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 html.touch #wzone tr.xr td button{min-width:40px;min-height:40px}
@@ -2182,6 +2192,83 @@ document.addEventListener('keydown',ev=>{
   const t=ev.target;if(t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable))return;
   ev.preventDefault();toggleFocus();
 });
+/* ---------- progression / regression suggestions ---------- */
+const uniSide=x=>/single|one[- ]|split|lunge|step[- ]?up|pistol|unilateral|side|half-kneeling/i.test(x.name+' '+(x.pattern||''));
+function scoreSwap(e,x){
+  const toks=new Set(e.name.toLowerCase().split(/[^a-z0-9]+/).filter(t=>t.length>2));
+  return x.traits.filter(t=>e.traits.includes(t)).length*3+(e.pattern&&x.pattern===e.pattern?3:0)+(e.equipment&&x.equipment===e.equipment?2:0)+(uniSide(e)===uniSide(x)?3:0)+x.name.toLowerCase().split(/[^a-z0-9]+/).filter(t=>toks.has(t)).length*2;
+}
+function suggestSwap(e,dir){
+  if(!e||(!e.move&&!e.pattern))return [];
+  const taken=new Set([e.id,...progOf(e.id),...regOf(e.id)]);
+  const pool=S.exercises.filter(x=>!taken.has(x.id)&&!!x.phase===!!e.phase&&(e.move?x.move===e.move:x.pattern===e.pattern));
+  const at=lv=>pool.filter(x=>x.level===lv).map(x=>({x,s:scoreSwap(e,x)})).sort((a,b)=>b.s-a.s||a.x.name.localeCompare(b.x.name)).map(o=>o.x);
+  let r=at(e.level+(dir==='up'?1:-1));if(!r.length)r=at(e.level+(dir==='up'?2:-2));
+  return r.slice(0,5);
+}
+function swapRow(n,e,up,dn){
+  const dir=ui.swap.dir,linked=dir==='up'?up:dn,sug=suggestSwap(e,dir),word=dir==='up'?'harder':'easier';
+  const li=linked.map(id=>`<button data-doswap="${n}:${id}">${esc(exById(id).name)}</button>`).join('');
+  const sg=sug.map(x=>`<span class="sgp"><button data-doswap="${n}:${x.id}" title="Swap in (level ${x.level})">${esc(x.name)}</button><button data-swaplink="${n}:${x.id}:${dir}" title="Swap in and save as a ${dir==='up'?'progression':'regression'} link" aria-label="Swap and save link">+ link</button></span>`).join('');
+  return `<tr><td colspan="9" class="swap">Swap <b>${esc(e.name)}</b> for something ${word}:${li?` <span class="meta">Linked</span> ${li}`:''}${sg?` <span class="meta">Suggested</span> ${sg}`:''}${li||sg?'':' <span class="meta">No options found. Set a movement pattern on this exercise.</span>'}<button data-swapx class="ibtn" aria-label="Close">\u2715</button></td></tr>`;
+}
+/* ---------- programming guide ---------- */
+const bk=(title,sets,reps,rest,notes)=>({title,rx:{sets,reps,rest},notes});
+const GUIDE=[
+ ['split','Weekly splits',[
+  {id:'total',name:'Total body',when:'2\u20133 days a week, in-season athletes, newer lifters.',week:'Mon / Wed / Fri. Each day: jump, one lower, one push, one pull, trunk. Rotate heavy, medium, light.',rx:'3\u20134 sets, 3\u20138 reps, 2\u20133 min on main lifts.',blocks:[bk('Power',4,'3','2 min','Jump or Olympic variation, full intent'),bk('Lower + upper strength',4,'5','2 min','Superset a squat or hinge with a press or pull'),bk('Accessory and trunk',3,'8','60s','Single-leg, pull, trunk')]},
+  {id:'ul',name:'Upper / lower',when:'4 days a week, off-season strength and size.',week:'Lower (strength), Upper (strength), rest, Lower (power/volume), Upper (volume).',rx:'Main 4\u20135 x 3\u20136; accessories 3 x 8\u201312.',blocks:[bk('Primary lift',4,'5','3 min','Squat, hinge, press or pull'),bk('Secondary lift',3,'8','2 min','Complementary pattern'),bk('Accessories',3,'10','60s','2\u20133 movements')]},
+  {id:'ppl',name:'Push / pull / legs',when:'3 or 6 days a week, hypertrophy focus.',week:'Push, Pull, Legs, repeat. 6 days gives each muscle two exposures.',rx:'3\u20134 sets of 6\u201315, 60\u2013120s.',blocks:[bk('Compound',4,'8','2 min',''),bk('Accessories',3,'12','75s','')]}]],
+ ['period','Periodization and loading',[
+  {id:'linear',name:'Linear',when:'Novices, clear peak date.',week:'Reps fall and load rises each 3\u20134 weeks: 4x10, then 4x6, then 5x3, then deload.',rx:'Add 2.5\u20135% or 1 set per week.',blocks:[bk('Main lift',4,'8','2 min','Add load weekly')]},
+  {id:'dup',name:'Undulating (DUP / weekly)',when:'Intermediates who stall on linear.',week:'Day 1 strength 5x3, Day 2 hypertrophy 4x8, Day 3 power 5x2.',rx:'Change sets and reps each session or week.',blocks:[bk('Strength day',5,'3','3 min','85\u201390% 1RM'),bk('Volume day',4,'8','90s','65\u201375% 1RM'),bk('Speed day',5,'2','90s','50\u201370% 1RM, move fast')]},
+  {id:'block',name:'Block (accumulate, transmute, realize)',when:'Advanced athletes with a competition calendar.',week:'Accumulation 3\u20136 wk (volume), transmutation 3\u20134 wk (intensity), realization 1\u20132 wk (peak). Set these up as phases in Programs.',rx:'4x8 at 65\u201375%, then 4x4 at 80\u201387%, then 3x2 at 90%+.',blocks:[bk('Accumulation',4,'8','90s','65\u201375%'),bk('Accessory volume',3,'10','60s','')]},
+  {id:'conj',name:'Conjugate',when:'Trained lifters; several qualities in one week.',week:'Max-effort lower, max-effort upper, dynamic-effort lower, dynamic-effort upper (72 h between same-region days). Rotate the max-effort lift every 1\u20133 weeks.',rx:'ME: work up to a 1\u20133RM. DE: 8\u201312 x 2\u20133 at about 50\u201370%, 45\u201360s.',blocks:[bk('Max effort',5,'2','3 min','Work up to a heavy 1\u20133RM on the rotating variation'),bk('Dynamic effort',8,'2','60s','50\u201370% 1RM, fast'),bk('Repetition accessories',4,'10','75s','Weak points')]},
+  {id:'wave',name:'Wave loading',when:'Intermediate to advanced strength.',week:'Two or three waves in one session, e.g. 7/5/3 then 7/5/3 slightly heavier.',rx:'Wave 1 about 75/80/85%, wave 2 about 2.5% up. 2\u20133 min rest.',blocks:[bk('Wave 1 (7/5/3)',3,'7/5/3','3 min','About 75 / 80 / 85%'),bk('Wave 2 (7/5/3)',3,'7/5/3','3 min','About 77.5 / 82.5 / 87.5%')]},
+  {id:'531',name:'5/3/1 (Wendler)',when:'Slow, long-term strength on the main lifts.',week:'Wk1 65/75/85% x5, wk2 70/80/90% x3, wk3 75/85/95% x5/3/1, wk4 deload 40/50/60%. Percentages are of a training max (about 90% of 1RM).',rx:'Last set for as many good reps as possible.',blocks:[bk('Main lift (5/3/1)',3,'5/3/1','3 min','75 / 85 / 95% of training max'),bk('Supplemental',5,'10','90s','')]}]],
+ ['str','Strength, size and power',[
+  {id:'max',name:'Max strength',when:'Base quality for force.',week:'2 exposures per pattern.',rx:'3\u20136 sets of 1\u20136 at 85%+, 2\u20135 min.',blocks:[bk('Max strength',5,'3','3 min','85%+ 1RM, stop before form breaks')]},
+  {id:'hyp',name:'Hypertrophy',when:'Build muscle; off-season.',week:'About 10\u201320 hard sets per muscle per week, 2 exposures.',rx:'3\u20134 x 6\u201315, 1\u20133 reps in reserve, 60\u2013120s.',blocks:[bk('Hypertrophy compound',4,'8','90s','1\u20132 reps in reserve'),bk('Hypertrophy isolation',3,'12','60s','Close to failure')]},
+  {id:'pow',name:'Power (ballistic and Olympic)',when:'Turn strength into speed.',week:'2\u20133 times a week, first in the session.',rx:'3\u20136 x 1\u20135 at 30\u201370% (ballistic) or 70\u201385% (Olympic), 2\u20133 min.',blocks:[bk('Power',5,'3','2 min','Stop when speed drops')]},
+  {id:'contrast',name:'Contrast / complex',when:'Trained athletes, pre-season.',week:'Pair a heavy lift with a similar jump or throw.',rx:'3\u20135 rounds: 2\u20135 heavy reps, rest 1\u20132 min, 3\u20135 explosive reps, rest 3 min.',blocks:[bk('Contrast pair',4,'3','3 min','Heavy lift, then matching jump')]},
+  {id:'french',name:'French contrast',when:'Advanced; short peaking blocks.',week:'1\u20132 times a week.',rx:'Heavy compound (80%+), plyometric jump, weighted jump (about 30%), assisted or accelerated jump. 3\u20134 rounds.',blocks:[bk('French contrast',3,'3','3 min','1 heavy lift  2 plyo jump  3 weighted jump  4 assisted jump')]},
+  {id:'tri',name:'Triphasic',when:'Advanced; eccentric, isometric, then concentric blocks.',week:'2 wk eccentric (slow lowering), 2 wk isometric (pause), 2 wk concentric (fast).',rx:'Turn on the Tempo column, e.g. 5-0-X, then 1-3-X, then X-0-X.',blocks:[bk('Triphasic main lift',4,'3','3 min','Week 1\u20132: tempo 5-0-X')]}]],
+ ['field','Speed, agility and jumping',[
+  {id:'accel',name:'Acceleration',when:'First 0\u201320 m.',week:'1\u20132 times a week, fresh, before lifting.',rx:'10\u201330 m efforts, roughly 100\u2013300 m total, about 1 min rest per 10 m. Sled or hill work fits here.',blocks:[bk('Acceleration drills',2,'15 m','60s','Wall drills, marches, falling starts'),bk('Accelerations',5,'20 m','2 min','Full recovery, max intent')]},
+  {id:'maxv',name:'Max velocity',when:'Top speed, 20 m+.',week:'1\u20132 times a week, 48\u201372 h apart.',rx:'Fly 10\u201330 m at 95%+, 3\u20136 reps, 3\u20136 min rest, keep total volume low.',blocks:[bk('Sprint drills',2,'20 m','60s','Dribbles, wickets'),bk('Flying sprints',4,'20 m fly','4 min','20 m build-up, 20 m at max')]},
+  {id:'agil',name:'Agility and change of direction',when:'Field and court sports.',week:'Closed drills (planned cuts) first, then reactive drills with a cue.',rx:'2\u20134 sets of 3\u20136 reps, 30\u201390s between reps, 2\u20133 min between drills.',blocks:[bk('Deceleration',3,'4','60s','Snap-downs, stick landings'),bk('Planned change of direction',3,'4','75s','5-10-5, L-drill'),bk('Reactive agility',3,'4','90s','Partner or light cue')]},
+  {id:'plyo',name:'Jumping / plyometrics',when:'Elastic and explosive qualities.',week:'1\u20133 times a week, 48\u201372 h apart. Progress landing, then jumps, then continuous, then depth.',rx:'Contacts per session: about 80\u2013100 new, 100\u2013120 intermediate, 120\u2013140 advanced (widely taught, not an official standard).',blocks:[bk('Landing and extensive',3,'8','60s','Pogos, snap-downs'),bk('Intensive jumps',4,'4','2 min','Box, broad, hurdle'),bk('Reactive / depth',3,'4','2 min','Short ground contact')]}]]
+];
+const GUIDE_ALL=GUIDE.flatMap(g=>g[2]);
+const gById=id=>GUIDE_ALL.find(m=>m.id===id);
+const GUIDE_SRC=[['NSCA: French contrast','https://nsca.com/education/articles/nsca-coach/french-contrast-method'],['NSCA: speed for football','https://www.nsca.com/education/articles/nsca-coach/the-need-for-speedimproving-sprinting-performance-in-football-players/'],['NSCA: agility volume by drill','https://nsca.com/education/articles/kinetic-select/intensity-and-volume-by-drill-type'],['Weekly set volume review','https://pmc.ncbi.nlm.nih.gov/articles/PMC8449772'],['Conjugate model (elitefts)','https://elitefts.com/education/training/the-alternating-conjugate-periodization-model']];
+function methodStrip(w){
+  const ms=(w.methods||[]).map(gById).filter(Boolean);if(!ms.length)return '';
+  return `<div class="mstrip noprint">${ms.map(m=>`<div class="mchip"><b>${esc(m.name)}</b><span class="meta">${esc(m.rx)}</span><button data-gadd="${m.id}" title="Add this method's blocks">+ Blocks</button><button data-guse="${m.id}" class="ibtn" aria-label="Remove ${esc(m.name)}">\u2715</button></div>`).join('')}</div>`;
+}
+function guideDraw(){
+  const w=curW(),sel=new Set((w&&w.methods)||[]),cat=ui.gcat||'split',g=GUIDE.find(x=>x[0]===cat)||GUIDE[0];
+  $('#modalHost').innerHTML=`<div class="ov"><div class="modal" style="max-width:820px"><h2>Programming guide</h2><p class="meta">Starting points, not rules. Select methods to pin them to this workout, or add their blocks.</p>
+  <div class="seg gseg">${GUIDE.map(x=>`<button data-gcat="${x[0]}" class="${x[0]===g[0]?'on':''}">${x[1]}</button>`).join('')}</div>
+  ${g[2].map(m=>`<details class="gm" ${sel.has(m.id)?'open':''}><summary><b>${esc(m.name)}</b><span class="meta">${esc(m.when)}</span></summary><p><b>Structure:</b> ${esc(m.week)}</p><p><b>Prescription:</b> ${esc(m.rx)}</p><p><b>Blocks:</b> ${m.blocks.map(b=>esc(b.title)+' '+b.rx.sets+'\u00d7'+esc(b.rx.reps)).join(' \u00b7 ')}</p><div class="bar"><button data-guse="${m.id}" class="${sel.has(m.id)?'':'pri'}">${sel.has(m.id)?'Unselect':'Select'}</button><button data-gadd="${m.id}">Add blocks to workout</button></div></details>`).join('')}
+  <p class="meta">Sources: ${GUIDE_SRC.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join(' \u00b7 ')}</p>
+  <div class="foot"><button data-gclose>Done</button></div></div></div>`;
+}
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest('[data-guide],[data-gcat],[data-guse],[data-gadd],[data-gclose],[data-swaplink],[data-swapx]');if(!t)return;const d=t.dataset,w=curW();
+  if(d.swapx!==undefined){ui.swap=null;render();return;}
+  if(d.swaplink){const[n,id,dir]=d.swaplink.split(':'),e=exById(w.items[+n].ex),x=exById(id);if(!e||!x)return;pushUndo('Swapped exercise');
+    if(dir==='up'){if(!e.prog.includes(id))e.prog.push(id);}else if(!x.prog.includes(e.id))x.prog.push(e.id);
+    w.items[+n].ex=id;delete w.items[+n].load;ui.swap=null;save();render();toast('Swapped and linked',false);return;}
+  if(d.guide!==undefined){guideDraw();return;}
+  if(d.gclose!==undefined){closeModal();return;}
+  if(d.gcat){ui.gcat=d.gcat;guideDraw();return;}
+  if(!w)return;const inModal=!!t.closest('#modalHost');
+  if(d.guse){pushUndo('Changed training methods');const s=new Set(w.methods||[]);s.has(d.guse)?s.delete(d.guse):s.add(d.guse);w.methods=[...s];save();render();if(inModal)guideDraw();return;}
+  if(d.gadd){const m=gById(d.gadd);if(!m)return;pushUndo('Added '+m.name+' blocks');let last;
+    m.blocks.forEach(b=>{const n=mkBlock(w.items,b.title);n.rx=b.rx;n.notes=b.rx.sets+'\u00d7'+b.rx.reps+', rest '+b.rx.rest+(b.notes?'. '+b.notes:'');w.items.push(n);last=n;if(!ui.gfirst)ui.gfirst=n.k;});
+    w.methods=[...new Set([...(w.methods||[]),m.id])];ui.activeBlock=ui.gfirst||last.k;ui.gfirst=null;closeModal();save();render();toast(m.name+' blocks added',false);}
+});
 /* ---------- builder HUD strip ---------- */
 function restSec(v){const t=String(v||'').toLowerCase();let m;
   if((m=t.match(/(\d+):(\d{2})/)))return +m[1]*60+ +m[2];
@@ -2253,7 +2340,7 @@ function viewWorkouts(){
       if(hidden)return '';
       num++;
       const up=progOf(e.id),dn=regOf(e.id);
-      const sw=ui.swap&&ui.swap.n===n?`<tr><td colspan="9" class="swap">Swap <b>${esc(e.name)}</b> for: ${(ui.swap.dir==='up'?up:dn).map(id=>`<button data-doswap="${n}:${id}">${esc(exById(id).name)}</button>`).join('')}</td></tr>`:'';
+      const sw=ui.swap&&ui.swap.n===n?swapRow(n,e,up,dn):'';
       const lab=(i.grp||'').trim().toUpperCase()||autoG;const gb=lab?`<span class="gb" style="--gc:${curCol}">${esc(lab)}</span>`:'';
       const nmA=esc(e.name);
       const jj=jn.get(n),lh=lastOther(i.ex,w);
@@ -2261,11 +2348,12 @@ function viewWorkouts(){
       <td class="c-num">${num}</td><td class="nm" data-ract="${n}">${lab?`<span class="gb" data-grpedit="${n}" title="Click to change the group label (A1, B2\u2026)" style="--gc:${curCol}">${esc(lab)}</span>`:''}<b data-info="${e.id}:${n}" title="Open exercise details">${nmA}</b>${xsub(e,lh)}</td>
       <td class="c-sets" data-l="Sets"><input type="number" min="1" inputmode="numeric" enterkeyhint="next" value="${i.sets}" aria-label="Sets for ${nmA}" data-wf="${n}:sets"></td><td class="c-reps" data-l="Reps"><input value="${esc(i.reps)}" aria-label="Reps for ${nmA}" data-wf="${n}:reps"></td>
       <td class="c-rest" data-l="Rest"><input value="${esc(i.rest)}" aria-label="Rest for ${nmA}" data-wf="${n}:rest"></td><td class="c-note"><input value="${esc(i.note)}" placeholder="Add a note" aria-label="Note for ${nmA}" data-wf="${n}:note"></td>${xCells(w,i,n,nmA)}
-      <td class="noprint c-act"><details class="rmore"><summary title="More row actions" aria-label="More row actions">${ic('dots')}</summary><div class="rpop"><button data-swap="${n}:dn" ${dn.length?'':'disabled'} title="Swap for an easier option (regression)">${ic('down')} Swap for easier</button><button data-swap="${n}:up" ${up.length?'':'disabled'} title="Swap for a harder option (progression)">${ic('up')} Swap for harder</button><button data-altadd="${n}">${ic('plus')} Add progression / regression</button><button data-dup="${n}">${ic('copy')} Duplicate row</button><button data-info="${e.id}:${n}">${ic('info')} Exercise details</button><button data-webc="${e.id}">${ic('web')} Show in web</button><button class="danger" data-rm="${n}" title="Remove from workout (Undo available)">${ic('x')} Remove</button></div></details></td></tr>${sw}${altRows(i,n,e,curCol)}${ui.alt&&ui.alt.k===i.k?altPicker(i,n,e):''}`;}).join('');
-    const rowsHtml=rows+((qb>=0&&!qbh)?qaRow(qb):'');
+      <td class="noprint c-act"><details class="rmore"><summary title="More row actions" aria-label="More row actions">${ic('dots')}</summary><div class="rpop"><button data-swap="${n}:dn" title="Swap for an easier option (regression)">${ic('down')} Swap for easier</button><button data-swap="${n}:up" title="Swap for a harder option (progression)">${ic('up')} Swap for harder</button><button data-altadd="${n}">${ic('plus')} Add progression / regression</button><button data-dup="${n}">${ic('copy')} Duplicate row</button><button data-info="${e.id}:${n}">${ic('info')} Exercise details</button><button data-webc="${e.id}">${ic('web')} Show in web</button><button class="danger" data-rm="${n}" title="Remove from workout (Undo available)">${ic('x')} Remove</button></div></details></td></tr>${sw}${altRows(i,n,e,curCol)}${ui.alt&&ui.alt.k===i.k?altPicker(i,n,e):''}`;}).join('');
+    const looseHd=(items.length&&!isBlk(items[0]))?'<tr class="colhd loose-hd noprint'+(wcols(w).length?' hx':'')+'" style="--bc:transparent;--xn:'+wcols(w).length+'"><td><span></span><span></span><span class="l">Exercise</span><span>Sets</span><span>Reps</span><span>Rest</span>'+(wcols(w).length?'<span class="xh">'+wcols(w).map(k=>'<em>'+XF[k].label+'</em>').join('')+'</span>':'')+'<span class="l">Note</span><span></span></td></tr>':'';
+    const rowsHtml=looseHd+rows+((qb>=0&&!qbh)?qaRow(qb):'');
     const nsel=[...ui.sel].filter(k=>items.some(x=>x.k===k)).length;
-    main=`${hudHtml(w,items)}${looseBanner(items)}<div class="wtop noprint"><div class="wtl">${sel}<button data-wnew class="ibtn" title="New workout" aria-label="New workout">+</button><input id="wname" class="wt" value="${esc(w.name)}"></div><div class="wact"><button data-focus class="${ui.focus?'on':''}" title="Hide the exercise list for more room ( \\ )">${ui.focus?'Show list':'Focus'}</button><button class="pri" data-ses="start:${w.id}" title="Run this workout on the gym floor with timers and logging">▶ ${sesSaved()&&sesSaved().wid===w.id?'Resume':'Start'}</button></div></div><div class="wtools noprint"><span class="wtl2"><button data-bnew>+ Block</button><button data-bgroup ${nsel?'':'disabled'}>Group ${nsel||''} into a block</button><details class="hint"><summary title="How the builder works">?</summary><div class="hintpop"><b>How it works</b><p>Tick exercises, then <i>Group into a block</i>. Labels follow the block automatically (A1, A2 in the first block, B1, B2 in the second); click a label to change it.</p><p>Drag any exercise to reorder it. Drop it on a block header to join that block, or on the dashed strip at the bottom to start a new one.</p><p>Click a block to make it the target for <b>+</b> in the sidebar. Ctrl+Z undoes the last change.</p><p><b>Icons:</b> ☆ save block as template · ✎ notes · ▾ collapse · ⧉ duplicate · ↑ ↓ move or swap · ✕ remove. On iPad, drag from the ⠿ handle to reorder.</p></div></details><span class="meta wthint">Tick to group · drag to reorder · click a block to add into it</span></span><span class="wtr">${colsMenu(w)}<button data-pgopen title="Progress this workout by a rule">Progress…</button><button data-wprint>Print</button><details class="wmore"><summary title="More">⋯</summary><div class="wpop"><button data-wdup>Duplicate workout</button><button data-copyfrom>Insert blocks from another workout…</button><button data-keys>Keyboard shortcuts</button><button class="danger" data-wdel>Delete workout</button></div></details></span></div>
-      ${nsel?`<div class="bar noprint bulk"><b>${nsel} selected</b><label>Sets<input id="bk_sets" type="number" min="1"></label><label>Reps<input id="bk_reps"></label><label>Rest<input id="bk_rest"></label><button data-bulkapply>Apply</button><button data-bulkp="reps">+1 rep</button><button data-bulkp="sets">+1 set</button><button data-bulkdup>Duplicate</button><button class="danger" data-bulkdel>Remove</button><button data-bulkclear>Clear</button></div>`:''}
+    main=`${hudHtml(w,items)}${looseBanner(items)}<div class="wtop noprint"><div class="wtl">${sel}<button data-wnew class="ibtn" title="New workout" aria-label="New workout">+</button><input id="wname" class="wt" value="${esc(w.name)}"></div><div class="wact"><button data-focus class="${ui.focus?'on':''}" title="Hide the exercise list for more room ( \\ )">${ui.focus?'Show list':'Focus'}</button><button class="pri" data-ses="start:${w.id}" title="Run this workout on the gym floor with timers and logging">▶ ${sesSaved()&&sesSaved().wid===w.id?'Resume':'Start'}</button></div></div><div class="wtools noprint"><span class="wtl2"><button data-bnew>+ Block</button><button data-bgroup ${nsel?'':'disabled'}>Group ${nsel||''} into a block</button><details class="hint"><summary title="How the builder works">?</summary><div class="hintpop"><b>How it works</b><p>Tick exercises, then <i>Group into a block</i>. Labels follow the block automatically (A1, A2 in the first block, B1, B2 in the second); click a label to change it.</p><p>Drag any exercise to reorder it. Drop it on a block header to join that block, or on the dashed strip at the bottom to start a new one.</p><p>Click a block to make it the target for <b>+</b> in the sidebar. Ctrl+Z undoes the last change.</p><p><b>Icons:</b> ☆ save block as template · ✎ notes · ▾ collapse · ⧉ duplicate · ↑ ↓ move or swap · ✕ remove. On iPad, drag from the ⠿ handle to reorder.</p></div></details><span class="meta wthint">Tick to group · drag to reorder · click a block to add into it</span></span><span class="wtr"><button data-guide title="Training methods and how to structure them">Guide</button>${colsMenu(w)}<button data-pgopen title="Progress this workout by a rule">Progress…</button><button data-wprint>Print</button><details class="wmore"><summary title="More">⋯</summary><div class="wpop"><button data-wdup>Duplicate workout</button><button data-copyfrom>Insert blocks from another workout…</button><button data-keys>Keyboard shortcuts</button><button class="danger" data-wdel>Delete workout</button></div></details></span></div>
+      ${methodStrip(w)}${nsel?`<div class="bar noprint bulk"><b>${nsel} selected</b><label>Sets<input id="bk_sets" type="number" min="1"></label><label>Reps<input id="bk_reps"></label><label>Rest<input id="bk_rest"></label><button data-bulkapply>Apply</button><button data-bulkp="reps">+1 rep</button><button data-bulkp="sets">+1 set</button><button data-bulkdup>Duplicate</button><button class="danger" data-bulkdel>Remove</button><button data-bulkclear>Clear</button></div>`:''}
       <div id="wzone" class="wzone">${items.length?`<table><tbody>${rowsHtml}<tr class="newzone noprint"><td colspan="9">Drop an exercise here to start a new block</td></tr></tbody></table>`:`<div class="emptycard"><div class="eic">＋</div><b>This workout is empty</b><p>Add exercises from the sidebar, start a block, or reuse one you saved.</p><div class="ebtn"><button class="pri" data-bnew>+ Add a block</button><button data-sbtab="tpl">Start from a template${(S.templates||[]).length?' ('+S.templates.length+')':''}</button></div></div>`}</div>
       <div class="meta" style="margin:10px 0">Trait coverage (primary): ${Object.keys(cov).map(k=>chip(trById(k)).replace('</span>',` ×${cov[k]}</span>`)).join('')||'—'}</div>`;
   }
@@ -2750,6 +2838,7 @@ function phaseDef(id,it,at){
   return null;
 }
 function defaultsFor(id,it,at){
+  {const bi=blockOf(it,(at==null?it.length:at)-1);if(bi>=0&&it[bi].rx)return Object.assign({},it[bi].rx);}
   for(let wi=S.workouts.length-1;wi>=0;wi--){const a=S.workouts[wi].items;for(let j=a.length-1;j>=0;j--)if(a[j].ex===id)return {sets:a[j].sets,reps:a[j].reps,rest:a[j].rest,x:xfOf(a[j])};}
   const pd=phaseDef(id,it,at);if(pd)return pd;
   let j=(at==null?it.length:at)-1;if(j>=0&&!isBlk(it[j])&&exById(it[j].ex))return {sets:it[j].sets,reps:it[j].reps,rest:it[j].rest};
@@ -3505,7 +3594,7 @@ document.addEventListener('click',ev=>{
   else if(d.add){addToWorkout(d.add);render();}
   else if(d.swap){const[n,dir]=d.swap.split(':');const e=exById(curW().items[+n].ex);const opts=dir==='up'?progOf(e.id):regOf(e.id);
     if(opts.length===1){pushUndo('Swapped exercise');curW().items[+n].ex=opts[0];ui.swap=null;save();}else ui.swap={n:+n,dir};render();}
-  else if(d.doswap){ui.drawer=null;pushUndo('Swapped exercise');const[n,id]=d.doswap.split(':');curW().items[+n].ex=id;ui.swap=null;save();render();}
+  else if(d.doswap){ui.drawer=null;pushUndo('Swapped exercise');const[n,id]=d.doswap.split(':');curW().items[+n].ex=id;delete curW().items[+n].load;ui.swap=null;save();render();}
   else if(d.mv){const[n,s]=d.mv.split(':').map(Number);const a=curW().items;[a[n],a[n+s]]=[a[n+s],a[n]];save();render();}
   else if(d.rm){pushUndo('Removed exercise');curW().items.splice(+d.rm,1);ui.swap=null;save();render();}
 });
