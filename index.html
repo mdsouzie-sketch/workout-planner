@@ -589,6 +589,20 @@ tr.blk:hover .bcol,tr.blk.act .bcol,.bctl .bcol:focus{opacity:1}
 .vl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vt{height:8px;background:var(--bg2);border-radius:99px;overflow:hidden}.vt i{display:block;height:100%;border-radius:99px}.vn{text-align:right;color:var(--muted)}
 @media (max-width:1100px){.wkgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.wksum{grid-template-columns:1fr}}
 @media (max-width:520px){.wkgrid{grid-template-columns:1fr}}
+.prtop{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.prcard{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:14px;margin-bottom:14px}
+.prph{display:grid;grid-template-columns:18px minmax(120px,1fr) 70px 90px auto;gap:8px;align-items:center;padding:4px 0}
+.prph .sw{width:16px;height:16px;border-radius:50%;background:var(--c)}
+.prtl{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.prgrp{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:10px;border-top:4px solid var(--c)}
+.prgh{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px;font-size:12px}.prgh b{letter-spacing:.1em;text-transform:uppercase}
+.prcells{display:flex;gap:6px}
+.prc{width:86px;min-height:104px;border:1px solid var(--rule);border-radius:10px;background:var(--bg2);padding:6px;display:flex;flex-direction:column;gap:3px;text-align:left;position:relative;overflow:hidden;cursor:pointer}
+.prc b{font-size:12px}.prc span,.prc em{font-size:10px;color:var(--muted);font-style:normal}
+.prc i{display:block;margin-top:auto;background:var(--c);border-radius:4px 4px 0 0;min-height:3px;opacity:.85}
+.prc.empty{border-style:dashed}.prc.now{outline:2px solid var(--gold)}
+.prbanner{display:flex;gap:10px;align-items:center;margin:0 0 12px;padding:8px 12px;border:1px solid var(--rule);border-left:4px solid var(--c);border-radius:10px;background:var(--card);font-size:13px}
+@media (max-width:700px){.prph{grid-template-columns:18px 1fr 60px}.prph select,.prph .prx{grid-column:2/-1}}
 .bh1{align-items:center!important;padding-bottom:18px}
 .bh1>.bnum,.bh1>.grab,.bh1>.bopts,.bh1>.bctl{margin-top:0!important}
 .btw{position:relative}
@@ -922,6 +936,7 @@ const splitRea=e=>e.traits=e.traits.map(t=>t==='t_rea'?(isUpperRea(e)?'t_rea_up'
 const migrate=()=>{
   if(!Array.isArray(S.templates))S.templates=[];
   if(!S.plan||typeof S.plan!=='object')S.plan={};
+  if(!Array.isArray(S.programs))S.programs=[];
   if(!S.meta||typeof S.meta!=='object')S.meta={};['fav','recent','filters'].forEach(k=>{if(!Array.isArray(S.meta[k]))S.meta[k]=[];});
   if(!Array.isArray(S.logs))S.logs=[];
   if(!S.meta.rm||typeof S.meta.rm!=='object')S.meta.rm={};if(S.meta.unit!=='lb')S.meta.unit='kg';
@@ -1014,7 +1029,7 @@ async function sbFetch(path,opt={}){
   try{return await r.json();}catch(e){return null;}
 }
 async function sbAll(table){let out=[],off=0;for(;;){const rows=await sbFetch(`${table}?select=id,data&order=id&limit=1000&offset=${off}`);out=out.concat(rows||[]);if(!rows||rows.length<1000)break;off+=1000;}return out;}
-function hashState(){const t=JSON.stringify(Object.assign({t:S.traits,e:S.exercises,w:S.workouts},(S.templates&&S.templates.length)?{p:S.templates}:{},(S.plan&&Object.keys(S.plan).length)?{q:S.plan}:{},metaHas()?{m:S.meta}:{},(S.logs&&S.logs.length)?{l:S.logs}:{}));let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36)+'-'+t.length;}
+function hashState(){const t=JSON.stringify(Object.assign({t:S.traits,e:S.exercises,w:S.workouts},(S.templates&&S.templates.length)?{p:S.templates}:{},(S.plan&&Object.keys(S.plan).length)?{q:S.plan}:{},metaHas()?{m:S.meta}:{},(S.logs&&S.logs.length)?{l:S.logs}:{},(S.programs&&S.programs.length)?{r:S.programs}:{}));let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36)+'-'+t.length;}
 function cloudSchedule(){if(!cloudReady)return;clearTimeout(cloudTimer);setSync('unsaved\u2026');cloudTimer=setTimeout(cloudPush,1500);}
 async function cloudLoad(){
   setSync('connecting\u2026');
@@ -1030,7 +1045,7 @@ async function cloudLoad(){
     cloudSnap.exercises=new Map(e.map(r=>[r.id,JSON.stringify(r.data)]));
     cloudSnap.workouts=new Map(w.map(r=>[r.id,JSON.stringify(r.data)]));
     if(useRemote){
-      S={traits:t.map(r=>r.data),exercises:e.map(r=>r.data),workouts:w.map(r=>r.data).filter(x=>!x.tpl&&!x.plan&&!x.meta&&!x.log),logs:w.map(r=>r.data).filter(x=>x.log),meta:(w.map(r=>r.data).find(x=>x.meta)||{}),templates:w.map(r=>r.data).filter(x=>x.tpl),plan:Object.fromEntries(w.map(r=>r.data).filter(x=>x.plan).map(x=>[x.key,x.days]))};
+      S={traits:t.map(r=>r.data),exercises:e.map(r=>r.data),workouts:w.map(r=>r.data).filter(x=>!x.tpl&&!x.plan&&!x.meta&&!x.log&&!x.prog),logs:w.map(r=>r.data).filter(x=>x.log),meta:(w.map(r=>r.data).find(x=>x.meta)||{}),templates:w.map(r=>r.data).filter(x=>x.tpl),programs:w.map(r=>r.data).filter(x=>x.prog),plan:Object.fromEntries(w.map(r=>r.data).filter(x=>x.plan).map(x=>[x.key,x.days]))};
       if(!S.traits.length)S.traits=seed().traits;
       migrate();applyVariations();enhanceTbx();
       try{localStorage.setItem(KEY,JSON.stringify(S));}catch(x){}
@@ -1047,7 +1062,7 @@ async function cloudPush(){
   try{
     do{
       cloudAgain=false;
-      const cur={traits:S.traits,exercises:S.exercises,workouts:S.workouts.concat(S.logs||[],S.templates||[],Object.entries(S.plan||{}).map(([k,d])=>({id:'pl_'+k,plan:true,key:k,days:d})),metaHas()?[{id:'meta_user',meta:true,fav:S.meta.fav,recent:S.meta.recent,filters:S.meta.filters,rm:S.meta.rm,unit:S.meta.unit}]:[])};
+      const cur={traits:S.traits,exercises:S.exercises,workouts:S.workouts.concat(S.logs||[],S.programs||[],S.templates||[],Object.entries(S.plan||{}).map(([k,d])=>({id:'pl_'+k,plan:true,key:k,days:d})),metaHas()?[{id:'meta_user',meta:true,fav:S.meta.fav,recent:S.meta.recent,filters:S.meta.filters,rm:S.meta.rm,unit:S.meta.unit}]:[])};
       for(const [k,table] of Object.entries(SB_TABLES)){
         const snap=cloudSnap[k],ids=new Set(),up=[],now=new Date().toISOString();
         cur[k].forEach(item=>{ids.add(item.id);const j=JSON.stringify(item);if(snap.get(item.id)!==j){const row={id:item.id,data:item,updated_at:now};if(k==='exercises')row.name=item.name;up.push({row,j});}});
@@ -1702,9 +1717,9 @@ const lvl=n=>'●'.repeat(n)+'○'.repeat(5-n);
 /* ---------- render ---------- */
 function render(){
   const _sb=document.querySelector('.exsb'),_st=_sb?_sb.scrollTop:0;
-  $('#nav').innerHTML=[['library','Library'],['workouts','Workouts'],['week','Week'],['history','History'],['web','Web'],['traits','Traits']]
+  $('#nav').innerHTML=[['library','Library'],['workouts','Workouts'],['week','Week'],['programs','Programs'],['history','History'],['web','Web'],['traits','Traits']]
     .map(([k,l])=>`<button data-tab="${k}" class="${ui.tab===k?'on':''}">${l}</button>`).join('');
-  $('#app').innerHTML=ui.tab==='library'?viewLibrary():ui.tab==='workouts'?viewWorkouts():ui.tab==='week'?viewWeek():ui.tab==='history'?viewHistory():ui.tab==='web'?viewWeb():viewTraits();
+  $('#app').innerHTML=ui.tab==='library'?viewLibrary():ui.tab==='workouts'?viewWorkouts():ui.tab==='week'?viewWeek():ui.tab==='programs'?viewPrograms():ui.tab==='history'?viewHistory():ui.tab==='web'?viewWeb():viewTraits();
   const _n=document.querySelector('.exsb');if(_n)_n.scrollTop=_st;
   if(ui.tab==='web')webMount();
   if(ui.drawer&&ui.tab!=='workouts')$('#app').insertAdjacentHTML('beforeend',drawerHtml());
@@ -2315,9 +2330,9 @@ function deleteEx(id){
 const UNDO=[];
 function toast(msg,canUndo){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t);}
   t.innerHTML='<span>'+esc(msg)+'</span>'+(canUndo&&UNDO.length?'<button data-undo>Undo</button>':'');t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),8000);}
-function pushUndo(msg){UNDO.push({msg,w:JSON.stringify(S.workouts),t:JSON.stringify(S.templates||[]),p:JSON.stringify(S.plan||{}),l:JSON.stringify(S.logs||[]),wid:ui.wid});if(UNDO.length>40)UNDO.shift();toast(msg,true);}
+function pushUndo(msg){UNDO.push({msg,w:JSON.stringify(S.workouts),t:JSON.stringify(S.templates||[]),p:JSON.stringify(S.plan||{}),l:JSON.stringify(S.logs||[]),r:JSON.stringify(S.programs||[]),wid:ui.wid});if(UNDO.length>40)UNDO.shift();toast(msg,true);}
 function doUndo(){const u=UNDO.pop();if(!u){toast('Nothing to undo',false);return;}
-  S.workouts=JSON.parse(u.w);S.templates=JSON.parse(u.t);if(u.p)S.plan=JSON.parse(u.p);if(u.l)S.logs=JSON.parse(u.l);ui.wid=u.wid;ui.activeBlock=null;ui.sel.clear();ui.swap=null;save();render();toast('Undone: '+u.msg,false);}
+  S.workouts=JSON.parse(u.w);S.templates=JSON.parse(u.t);if(u.p)S.plan=JSON.parse(u.p);if(u.l)S.logs=JSON.parse(u.l);if(u.r)S.programs=JSON.parse(u.r);ui.wid=u.wid;ui.activeBlock=null;ui.sel.clear();ui.swap=null;save();render();toast('Undone: '+u.msg,false);}
 document.addEventListener('keydown',ev=>{if((ev.ctrlKey||ev.metaKey)&&!ev.shiftKey&&ev.key.toLowerCase()==='z'){const a=document.activeElement;if(a&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&!/checkbox|button/.test(a.type))))return;ev.preventDefault();doUndo();}});
 /* re-render after a field edit without losing the keyboard position */
 function renderKeep(){setTimeout(()=>{const a=document.activeElement,sy=window.scrollY;let sel=null,ss=null,se=null;
@@ -2687,7 +2702,7 @@ function viewWeek(){
   const missing=tot.n?major.filter(m=>!tot.mv[m.id]).map(m=>m.id):[];
   return `<div class="wkwrap"><div class="bar noprint"><button data-wk="prev">\u2039</button><b class="wktitle">Week of ${fmt(key)} \u2013 ${fmt(end)}</b><button data-wk="next">\u203a</button><button data-wk="today">This week</button><span class="sp"></span>
       <button data-wk="copy" title="Copy this week's plan to next week">Copy to next week</button><button data-wk="copyp" title="Copy to next week and apply a progression rule to new copies of each workout">Copy and progress…</button><button class="danger" data-wk="clear">Clear week</button></div>
-    <div class="wkgrid">${cols}</div>
+    ${progBanner(key)}<div class="wkgrid">${cols}</div>
     <div class="wksum"><div class="wkcard"><div class="sec-h" style="margin-top:0">This week</div>
         <div class="wkbig"><div><b>${tot.n}</b><span>workouts</span></div><div><b>${tot.ex}</b><span>exercises</span></div><div><b>${tot.sets}</b><span>sets</span></div><div><b>${tot.min?Math.round(tot.min):'\u2014'}</b><span>block min</span></div></div>
         ${missing.length?`<div class="meta" style="margin-top:12px">Not trained this week: ${missing.map(m=>`<span class="chip" style="--c:#888">${esc(m)}</span>`).join('')}</div>`:''}</div>
@@ -2714,6 +2729,101 @@ function wkAdd(di,val){
   if(val==='__new'){ui.wid=wid;ui.tab='workouts';}
   render();
 }
+
+/* ---------- multi-week programs ---------- */
+const PH_COL=['#c9a24a','#4aa3c9','#c96a4a','#6ac98a','#a06ac9','#c94a8a'];
+function progDefault(){const ph=(name,weeks,i)=>({id:uid('ph_'),name,weeks,color:PH_COL[i]});
+  return {id:uid('pr_'),prog:true,name:'New program',start:mondayOf(new Date()),phases:[ph('Accumulation',4,0),ph('Intensification',3,1),ph('Deload',1,2)]};}
+const progList=()=>S.programs||(S.programs=[]);
+const curProg=()=>progList().find(p=>p.id===ui.prid)||progList()[0];
+function progWeeks(p){const out=[];let n=0;p.phases.forEach((ph,pi)=>{const c=Math.max(1,+ph.weeks||1);for(let j=0;j<c;j++){out.push({n,key:addD(p.start,7*n),ph,pi,j,of:c});n++;}});return out;}
+function weekLoad(key){const t={n:0,sets:0};wkDays(key).flat().forEach(id=>{const st=wkStats(id);if(st){t.n++;t.sets+=st.sets;}});return t;}
+function progBanner(key){for(const p of progList()){const ws=progWeeks(p),w=ws.find(x=>x.key===key);
+  if(w)return `<div class="prbanner" style="--c:${w.ph.color}"><b>${esc(p.name)}</b><span>${esc(w.ph.name)} · week ${w.j+1} of ${w.of}</span><span class="meta">(program week ${w.n+1} of ${ws.length})</span><span class="sp"></span><button data-pr="show:${p.id}">Open program</button></div>`;}
+  return '';}
+function viewPrograms(){
+  const L=progList();
+  if(!L.length)return `<div class="wkwrap"><div class="empty" style="padding:40px;text-align:center"><p style="margin-bottom:14px">A program lays several weeks out in phases (for example accumulation, intensification, deload) on top of the Week planner.</p><button class="pri" data-pr="new">Create a program</button></div></div>`;
+  const p=curProg(),ws=progWeeks(p),today=mondayOf(new Date());
+  const st=ws.map(w=>weekLoad(w.key)),mx=Math.max(1,...st.map(s=>s.sets));
+  const fmt=t=>parseD(t).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+  const rows=p.phases.map((ph,pi)=>`<div class="prph"><span class="sw" style="--c:${ph.color}"></span>
+    <input value="${esc(ph.name)}" data-prf="${pi}:name" aria-label="Phase name">
+    <input type="number" min="1" max="26" value="${ph.weeks}" data-prf="${pi}:weeks" aria-label="Weeks in ${esc(ph.name)}" title="Weeks">
+    <select data-prf="${pi}:color" aria-label="Colour">${PH_COL.map((c,i)=>`<option value="${c}" ${c===ph.color?'selected':''}>Colour ${i+1}</option>`).join('')}</select>
+    <span class="prx"><button data-pr="up:${pi}" ${pi?'':'disabled'} title="Move earlier">▴</button><button data-pr="dn:${pi}" ${pi<p.phases.length-1?'':'disabled'} title="Move later">▾</button><button data-pr="fill:${pi}" title="Copy this phase's first week into its other weeks, progressing each">Build weeks…</button><button data-pr="delph:${pi}" title="Remove phase">✕</button></span></div>`).join('');
+  const groups=p.phases.map((ph,pi)=>{const cells=ws.filter(w=>w.pi===pi).map(w=>{const s=st[w.n];
+    return `<button class="prc${s.n?'':' empty'}${w.key===today?' now':''}" style="--c:${ph.color}" data-pr="open:${w.key}" title="Open this week in the planner"><b>Week ${w.n+1}</b><span>${fmt(w.key)}</span><em>${s.n?s.n+' workout'+(s.n===1?'':'s')+' · '+s.sets+' sets':'empty'}</em><i style="height:${s.sets?Math.round(s.sets/mx*46)+4:3}px"></i></button>`;}).join('');
+    return `<div class="prgrp" style="--c:${ph.color}"><div class="prgh"><b>${esc(ph.name)}</b><span class="meta">${ph.weeks} wk</span></div><div class="prcells">${cells}</div></div>`;}).join('');
+  const end=addD(p.start,7*ws.length-1);
+  return `<div class="wkwrap"><div class="prtop"><select data-prsel aria-label="Program">${progList().map(x=>`<option value="${x.id}" ${x.id===p.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>
+      <button data-pr="new">New program</button><button data-pr="ren">Rename</button><button data-pr="dup">Duplicate</button><button class="danger" data-pr="del">Delete</button><span class="sp"></span><span class="meta">${ws.length} weeks · ${fmt(p.start)} – ${fmt(end)}</span></div>
+    <div class="prcard"><div class="sec-h" style="margin-top:0">Phases</div>
+      <label class="pgf" style="max-width:220px"><span>Starts (Monday)</span><input type="date" value="${p.start}" data-prf="start"></label>
+      <div style="margin-top:8px">${rows}</div><button data-pr="addph" style="margin-top:6px">+ Add phase</button></div>
+    <div class="sec-h">Timeline <span class="meta" style="text-transform:none;letter-spacing:0">– bar height is planned sets; click a week to plan it</span></div>
+    <div class="prtl">${groups}</div></div>`;
+}
+function prFillDraw(){
+  const F=ui.prfill,r=F.r,p=curProg(),ph=p.phases[F.pi];
+  const f=(k,l)=>`<label class="pgf"><span>${l}</span><input data-prff="${k}" inputmode="decimal" value="${esc(r[k])}"></label>`;
+  const params=r.type==='load'?f('amt',r.mode==='pct'?'Increase by (%)':'Increase by ('+unit()+')')+`<div class="prseg" style="max-width:200px">${[['abs',unit()],['pct','%']].map(([k,l])=>`<button data-prfmode="${k}" class="${r.mode===k?'on':''}">${l}</button>`).join('')}</div>`
+    :r.type==='double'?f('bottom','Reset reps to')+f('top','Top of rep range')+f('inc','Then add load ('+unit()+')')
+    :r.type==='deload'?f('setsPct','Keep this % of sets')+f('loadPct','Reduce load and %1RM by (%)')
+    :f('amt',r.type==='pct'?'Add percentage points':r.type==='rpe'?'Add RPE':r.type==='reps'?'Add reps':'Add sets');
+  const ws=progWeeks(p).filter(w=>w.pi===F.pi),base=weekLoad(ws[0].key);
+  $('#modalHost').innerHTML=`<div class="ov" data-ovclose><div class="modal" style="max-width:640px"><h2>Build weeks: ${esc(ph.name)}</h2>
+    <p class="meta" style="margin:0 0 10px">Week 1 of this phase (${base.n} workout${base.n===1?'':'s'}, ${base.sets} sets) is copied into weeks 2–${ws.length}. Each week is progressed from the one before it.</p>
+    <div class="pgrow"><label class="pgf"><span>Rule each week</span><select id="prftype">${Object.entries(PG_TYPES).map(([k,l])=>`<option value="${k}" ${r.type===k?'selected':''}>${l}</option>`).join('')}</select></label>${params}</div>
+    ${ws.length>2?`<label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="prfdl" ${F.deload?'checked':''}> Make the last week (week ${ws.length}) a deload instead${F.deload?' – uses the deload settings: '+(+r.setsPct||60)+'% of sets, load −'+(+r.loadPct||10)+'%':''}</label>`:''}
+    <div class="foot"><button data-mclose>Cancel</button><button class="pri" data-pr="fillgo">Build ${ws.length-1} week${ws.length===2?'':'s'}</button></div></div></div>`;
+}
+function prFillGo(){
+  const p=curProg(),F=ui.prfill,ph=p.phases[F.pi],ws=progWeeks(p).filter(w=>w.pi===F.pi);
+  const base=wkDays(ws[0].key);if(base.every(d=>!d.length)){toast('Plan week 1 of this phase first.',false);return;}
+  if(ws.slice(1).some(w=>S.plan[w.key])&&!confirm('Some later weeks in this phase already have workouts. Replace them?'))return;
+  const r=Object.assign({},F.r,{scope:'all'});ui.pgLast=Object.assign({},ui.pgLast||{},{type:r.type,amt:r.amt,mode:r.mode,bottom:r.bottom,top:r.top,inc:r.inc,setsPct:r.setsPct,loadPct:r.loadPct});
+  pushUndo('Built phase: '+ph.name);
+  const ids=[...new Set(base.flat())].filter(id=>S.workouts.some(w=>w.id===id));
+  let cur=new Map(ids.map(id=>[id,S.workouts.find(w=>w.id===id)]));
+  for(let k=1;k<ws.length;k++){
+    const dl=F.deload&&k===ws.length-1&&ws.length>2;
+    const rule=dl?{type:'deload',setsPct:+r.setsPct||60,loadPct:+r.loadPct||10,scope:'all'}:r;
+    const nx=new Map();
+    ids.forEach(id=>{const c=progressedCopy(cur.get(id),rule);if(dl)c.name=c.name+' (deload)';S.workouts.push(c);nx.set(id,c);});
+    S.plan[ws[k].key]=base.map(d=>d.map(id=>nx.get(id)?nx.get(id).id:null).filter(Boolean));
+    cur=nx;}
+  save();closeModal();render();toast('Built '+(ws.length-1)+' week'+(ws.length===2?'':'s')+' for '+ph.name,false);
+}
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest('[data-pr],[data-prfmode]');if(!t)return;
+  if(t.dataset.prfmode){ui.prfill.r.mode=t.dataset.prfmode;if(t.dataset.prfmode==='pct')ui.prfill.r.amt=2.5;else ui.prfill.r.amt=loadStep();prFillDraw();return;}
+  const [a,b]=t.dataset.pr.split(':'),L=progList(),p=curProg();
+  if(a==='new'){const nm=prompt('Program name','New program');if(nm===null)return;pushUndo('Created program');const n=progDefault();n.name=nm.trim()||n.name;L.push(n);ui.prid=n.id;save();}
+  else if(a==='show'){ui.prid=b;ui.tab='programs';}
+  else if(a==='ren'){const nm=prompt('Program name',p.name);if(nm===null||!nm.trim())return;pushUndo('Renamed program');p.name=nm.trim();save();}
+  else if(a==='dup'){pushUndo('Duplicated program');const c=JSON.parse(JSON.stringify(p));c.id=uid('pr_');c.name=p.name+' copy';c.phases.forEach(x=>x.id=uid('ph_'));L.push(c);ui.prid=c.id;save();}
+  else if(a==='del'){if(!confirm('Delete the program "'+p.name+'"? Planned weeks and workouts stay as they are.'))return;pushUndo('Deleted program');S.programs=L.filter(x=>x.id!==p.id);ui.prid=null;save();}
+  else if(a==='addph'){pushUndo('Added phase');p.phases.push({id:uid('ph_'),name:'Phase '+(p.phases.length+1),weeks:3,color:PH_COL[p.phases.length%PH_COL.length]});save();}
+  else if(a==='delph'){if(p.phases.length<2){toast('A program needs at least one phase.',false);return;}pushUndo('Removed phase');p.phases.splice(+b,1);save();}
+  else if(a==='up'||a==='dn'){const i=+b,j=a==='up'?i-1:i+1;if(j<0||j>=p.phases.length)return;pushUndo('Moved phase');[p.phases[i],p.phases[j]]=[p.phases[j],p.phases[i]];save();}
+  else if(a==='open'){ui.wk.start=b;ui.tab='week';}
+  else if(a==='fill'){const pi=+b,ws=progWeeks(p).filter(w=>w.pi===pi);if(ws.length<2){toast('Give this phase at least 2 weeks first.',false);return;}
+    ui.prfill={pi,deload:false,r:Object.assign(pgDefaults(),ui.pgLast||{})};prFillDraw();return;}
+  else if(a==='fillgo'){prFillGo();return;}
+  render();
+});
+document.addEventListener('change',ev=>{const t=ev.target;if(!t||!t.matches)return;
+  if(t.matches('[data-prsel]')){ui.prid=t.value;render();return;}
+  if(t.matches('[data-prf]')){const p=curProg();if(!p)return;const [i,f]=t.dataset.prf.split(':');
+    if(i==='start'){if(!t.value)return;pushUndo('Changed program start');p.start=mondayOf(parseD(t.value));}
+    else{pushUndo('Edited phase');const ph=p.phases[+i];ph[f]=f==='weeks'?Math.max(1,Math.min(26,Math.round(+t.value)||1)):(f==='name'?(t.value.trim()||ph.name):t.value);}
+    save();render();return;}
+  if(t.id==='prftype'){const r=ui.prfill.r;r.type=t.value;if(t.value==='load')r.amt=loadStep();else if(t.value!=='deload'&&t.value!=='double')r.amt=t.value==='pct'?2.5:t.value==='rpe'?0.5:1;prFillDraw();return;}
+  if(t.id==='prfdl'){ui.prfill.deload=t.checked;prFillDraw();return;}
+  if(t.dataset&&t.dataset.prff&&ui.prfill){ui.prfill.r[t.dataset.prff]=t.value;prFillDraw();}
+});
+document.addEventListener('input',ev=>{const k=ev.target.dataset&&ev.target.dataset.prff;if(k&&ui.prfill)ui.prfill.r[k]=ev.target.value;});
 
 /* ---------- touch / iPad / offline ---------- */
 (function(){try{if(matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>1&&/Mac|iPad|iPhone/.test(navigator.platform||navigator.userAgent)))document.documentElement.classList.add('touch');}catch(e){}})();
