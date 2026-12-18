@@ -750,6 +750,16 @@ html body #wzone tr.xr td.nm .xsub{white-space:normal;display:-webkit-box!import
   html body #wzone .bh1 .bsum{display:none}
   html body #wzone .bh1,html body #wzone .bh1 .bopts{gap:6px}
 }}
+html body #wzone tr.xr td input[readonly]{opacity:.65;cursor:default}
+.sssum{display:block;background:none;border:0;padding:2px 0 0;font-family:var(--fn);font-size:11.5px;color:var(--gold);text-align:left;cursor:pointer;white-space:normal}
+html body #wzone tr.ssrow{display:block}
+html body #wzone tr.ssrow td{display:block;padding:12px!important;border:1px solid var(--rule);background:var(--card)}
+.ssbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}
+.ssbar button.on{border-color:var(--gold);color:var(--gold)}
+.ssbar label{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
+.ssbar input{width:80px}
+.ssgrid{display:grid;grid-template-columns:36px repeat(3,minmax(0,110px)) 40px;gap:6px;align-items:center;margin:0 0 10px;font-size:12px;color:var(--muted)}
+.ssgrid input{width:100%}
 .bh1{align-items:center!important;padding-bottom:18px}
 button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 html.touch #wzone tr.xr td button{min-width:40px;min-height:40px}
@@ -2221,7 +2231,7 @@ function swapRow(n,e,up,dn){
   return `<tr><td colspan="9" class="swap">Swap <b>${esc(e.name)}</b> for something ${word}:${li?` <span class="meta">Linked</span> ${li}`:''}${sg?` <span class="meta">Suggested</span> ${sg}`:''}${li||sg?'':' <span class="meta">No options found. Set a movement pattern on this exercise.</span>'}<button data-swapx class="ibtn" aria-label="Close">\u2715</button></td></tr>`;
 }
 /* ---------- programming guide ---------- */
-const bk=(title,sets,reps,rest,notes)=>({title,rx:{sets,reps,rest},notes});
+const bk=(title,sets,reps,rest,notes,ssk)=>({title,rx:{sets,reps,rest,ssk},notes});
 const GUIDE=[
  ['split','Weekly splits',[
   {id:'total',name:'Total body',when:'2\u20133 days a week, in-season athletes, newer lifters.',week:'Mon / Wed / Fri. Each day: jump, one lower, one push, one pull, trunk. Rotate heavy, medium, light.',rx:'3\u20134 sets, 3\u20138 reps, 2\u20133 min on main lifts.',blocks:[bk('Power',4,'3','2 min','Jump or Olympic variation, full intent'),bk('Lower + upper strength',4,'5','2 min','Superset a squat or hinge with a press or pull'),bk('Accessory and trunk',3,'8','60s','Single-leg, pull, trunk')]},
@@ -2232,8 +2242,8 @@ const GUIDE=[
   {id:'dup',name:'Undulating (DUP / weekly)',when:'Intermediates who stall on linear.',week:'Day 1 strength 5x3, Day 2 hypertrophy 4x8, Day 3 power 5x2.',rx:'Change sets and reps each session or week.',blocks:[bk('Strength day',5,'3','3 min','85\u201390% 1RM'),bk('Volume day',4,'8','90s','65\u201375% 1RM'),bk('Speed day',5,'2','90s','50\u201370% 1RM, move fast')]},
   {id:'block',name:'Block (accumulate, transmute, realize)',when:'Advanced athletes with a competition calendar.',week:'Accumulation 3\u20136 wk (volume), transmutation 3\u20134 wk (intensity), realization 1\u20132 wk (peak). Set these up as phases in Programs.',rx:'4x8 at 65\u201375%, then 4x4 at 80\u201387%, then 3x2 at 90%+.',blocks:[bk('Accumulation',4,'8','90s','65\u201375%'),bk('Accessory volume',3,'10','60s','')]},
   {id:'conj',name:'Conjugate',when:'Trained lifters; several qualities in one week.',week:'Max-effort lower, max-effort upper, dynamic-effort lower, dynamic-effort upper (72 h between same-region days). Rotate the max-effort lift every 1\u20133 weeks.',rx:'ME: work up to a 1\u20133RM. DE: 8\u201312 x 2\u20133 at about 50\u201370%, 45\u201360s.',blocks:[bk('Max effort',5,'2','3 min','Work up to a heavy 1\u20133RM on the rotating variation'),bk('Dynamic effort',8,'2','60s','50\u201370% 1RM, fast'),bk('Repetition accessories',4,'10','75s','Weak points')]},
-  {id:'wave',name:'Wave loading',when:'Intermediate to advanced strength.',week:'Two or three waves in one session, e.g. 7/5/3 then 7/5/3 slightly heavier.',rx:'Wave 1 about 75/80/85%, wave 2 about 2.5% up. 2\u20133 min rest.',blocks:[bk('Wave 1 (7/5/3)',3,'7/5/3','3 min','About 75 / 80 / 85%'),bk('Wave 2 (7/5/3)',3,'7/5/3','3 min','About 77.5 / 82.5 / 87.5%')]},
-  {id:'531',name:'5/3/1 (Wendler)',when:'Slow, long-term strength on the main lifts.',week:'Wk1 65/75/85% x5, wk2 70/80/90% x3, wk3 75/85/95% x5/3/1, wk4 deload 40/50/60%. Percentages are of a training max (about 90% of 1RM).',rx:'Last set for as many good reps as possible.',blocks:[bk('Main lift (5/3/1)',3,'5/3/1','3 min','75 / 85 / 95% of training max'),bk('Supplemental',5,'10','90s','')]}]],
+  {id:'wave',name:'Wave loading',when:'Intermediate to advanced strength.',week:'Two or three waves in one session, e.g. 7/5/3 then 7/5/3 slightly heavier.',rx:'Wave 1 about 75/80/85%, wave 2 about 2.5% up. 2\u20133 min rest.',blocks:[bk('Wave 1 (7/5/3)',3,'7/5/3','3 min','About 75 / 80 / 85%','wave1'),bk('Wave 2 (7/5/3)',3,'7/5/3','3 min','About 77.5 / 82.5 / 87.5%','wave2')]},
+  {id:'531',name:'5/3/1 (Wendler)',when:'Slow, long-term strength on the main lifts.',week:'Wk1 65/75/85% x5, wk2 70/80/90% x3, wk3 75/85/95% x5/3/1, wk4 deload 40/50/60%. Percentages are of a training max (about 90% of 1RM).',rx:'Last set for as many good reps as possible.',blocks:[bk('Main lift (5/3/1)',3,'5/3/1','3 min','Week 1 loaded; switch weeks in Per-set','531w1'),bk('Supplemental',5,'10','90s','')]}]],
  ['str','Strength, size and power',[
   {id:'max',name:'Max strength',when:'Base quality for force.',week:'2 exposures per pattern.',rx:'3\u20136 sets of 1\u20136 at 85%+, 2\u20135 min.',blocks:[bk('Max strength',5,'3','3 min','85%+ 1RM, stop before form breaks')]},
   {id:'hyp',name:'Hypertrophy',when:'Build muscle; off-season.',week:'About 10\u201320 hard sets per muscle per week, 2 exposures.',rx:'3\u20134 x 6\u201315, 1\u20133 reps in reserve, 60\u2013120s.',blocks:[bk('Hypertrophy compound',4,'8','90s','1\u20132 reps in reserve'),bk('Hypertrophy isolation',3,'12','60s','Close to failure')]},
@@ -2301,7 +2311,7 @@ function pickEx(slot,used,level){
 }
 function guideBuild(m){
   const used=new Set(),items=[],field=/^(accel|maxv|agil|plyo)$/.test(m.id);
-  const add=(title,rx,notes,exs)=>{const b=mkBlock(items,title);b.rx=rx;b.notes=notes||'';items.push(b);exs.forEach(e=>items.push({k:newK(),ex:e.id,sets:rx.sets,reps:rx.reps,rest:rx.rest,note:'',grp:''}));};
+  const add=(title,rx,notes,exs)=>{const b=mkBlock(items,title);b.rx=rx;b.notes=notes||'';items.push(b);exs.forEach(e=>{const o=Object.assign({k:newK(),ex:e.id,sets:rx.sets,reps:rx.reps,rest:rx.rest,note:'',grp:''},ssPreset(rx.ssk));ssSync(o);items.push(o);});};
   const warm=[];const ph=new Set();for(const e of S.exercises){if(e.phase&&!ph.has(e.phase)){ph.add(e.phase);warm.push(e);if(warm.length===(field?4:3))break;}}
   if(warm.length)add('Warm-up',{sets:2,reps:'8',rest:'30s'},'',warm);
   m.blocks.forEach((b,i)=>{const ex=[];((SLOTS[m.id]||[])[i]||[]).forEach(sl=>{const e=pickEx(sl,used,field?2:3);if(e){used.add(e.id);ex.push(e);}});
@@ -2314,8 +2324,51 @@ document.addEventListener('click',ev=>{
   if(d.gmake){pushUndo('Created '+m.name+' workout');const w={id:uid('w_'),name:m.name,items,methods:[m.id]};S.workouts.push(w);ui.wid=w.id;ui.activeBlock=null;ui.tab='workouts';closeModal();save();render();toast('Workout created. Check the exercise choices.',false);return;}
   pushUndo('Saved '+m.name+' templates');let n=0;S.templates=S.templates||[];
   items.forEach((b,i)=>{if(!isBlk(b)||b.title==='Warm-up')return;const ex=items.slice(i+1,blockEnd(items,i));if(!ex.length)return;
-    S.templates.push({id:uid('tp_'),tpl:true,name:m.name+': '+b.title,blk:{title:b.title,time:'',notes:b.notes,fmt:'',rounds:'',interval:'',color:b.color||''},items:ex.map(x=>({ex:x.ex,sets:x.sets,reps:x.reps,rest:x.rest,note:'',grp:''})),made:Date.now()});n++;});
+    S.templates.push({id:uid('tp_'),tpl:true,name:m.name+': '+b.title,blk:{title:b.title,time:'',notes:b.notes,fmt:'',rounds:'',interval:'',color:b.color||''},items:ex.map(x=>Object.assign({ex:x.ex,sets:x.sets,reps:x.reps,rest:x.rest,note:'',grp:''},xfOf(x))),made:Date.now()});n++;});
   save();render();guideDraw();toast(n+' template'+(n===1?'':'s')+' saved to the Templates tab',false);
+});
+/* ---------- per-set prescriptions (5/3/1, wave loading, custom) ---------- */
+const ssMk=a=>a.map(([r,p])=>({r:String(r),p:String(p)}));
+const SS_PRE={
+ '531w1':['5/3/1 wk 1',90,[[5,65],[5,75],['5+',85]]],'531w2':['5/3/1 wk 2',90,[[3,70],[3,80],['3+',90]]],
+ '531w3':['5/3/1 wk 3',90,[[5,75],[3,85],['1+',95]]],'531d':['5/3/1 deload',90,[[5,40],[5,50],[5,60]]],
+ 'wave':['Wave 7/5/3 x2',100,[[7,75],[5,80],[3,85],[7,77.5],[5,82.5],[3,87.5]]],
+ 'wave1':['Wave 1',100,[[7,75],[5,80],[3,85]]],'wave2':['Wave 2',100,[[7,77.5],[5,82.5],[3,87.5]]]};
+function ssPreset(k){const p=SS_PRE[k];return p?{ss:ssMk(p[2]),tm:p[1],ssk:k}:{};}
+function ssSync(i){if(!i||!i.ss)return;i.sets=i.ss.length;const r=i.ss.map(s=>s.r);i.reps=r.every(x=>x===r[0])?r[0]:r.join('/');}
+function ssAuto(i,s){const rm=S.meta.rm[i.ex],p=numLead(s.p);return rm&&p?roundTo(rm*(+i.tm||100)/100*p/100,loadStep()):null;}
+function ssLoad(i,s){const m=numLead(s.l);return m!=null?m:ssAuto(i,s);}
+function ssText(i){return i.ss.map(s=>{const l=ssLoad(i,s);return (l!=null?fmtNum(l):(s.p?s.p+'%':''))+'\u00d7'+s.r;}).join(', ');}
+function ssRow(i,n,e){
+  if(ui.ssOpen!==i.k)return '';
+  const rm=S.meta.rm[i.ex]||'';
+  return `<tr class="ssrow noprint"><td colspan="9"><div class="ssbar"><b>Per-set: ${esc(e.name)}</b>${Object.entries(SS_PRE).map(([k,p])=>`<button data-ssact="${n}:pre:${k}" class="${i.ssk===k?'on':''}">${p[0]}</button>`).join('')}</div>
+  <div class="ssbar"><label>1RM (${unit()})<input inputmode="decimal" value="${esc(rm)}" data-ssin="${n}:rm"></label><label>Training max %<input inputmode="decimal" value="${esc(i.tm||100)}" data-ssin="${n}:tm"></label>${rm?'':'<span class="meta">Add a 1RM to see loads.</span>'}</div>
+  <div class="ssgrid"><span>Set</span><span>Reps</span><span>%</span><span>Load (${unit()})</span><span></span>
+  ${(i.ss||[]).map((s,k)=>{const a=ssAuto(i,s);return `<span>${k+1}</span><input value="${esc(s.r)}" data-ssin="${n}:${k}:r" aria-label="Reps set ${k+1}"><input inputmode="decimal" value="${esc(s.p||'')}" data-ssin="${n}:${k}:p" aria-label="Percent set ${k+1}"><input inputmode="decimal" value="${esc(s.l||'')}" placeholder="${a!=null?fmtNum(a):''}" data-ssin="${n}:${k}:l" aria-label="Load set ${k+1}"><button data-ssact="${n}:del:${k}" class="ibtn" aria-label="Remove set ${k+1}">\u2715</button>`;}).join('')}</div>
+  <div class="ssbar"><button data-ssact="${n}:add">+ Set</button><button data-ssact="${n}:off">Back to straight sets</button><button class="pri" data-ssact="${n}:close">Done</button></div></td></tr>`;
+}
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest('[data-ssopen],[data-ssact]');if(!t)return;const w=curW();if(!w)return;
+  if(t.dataset.ssopen!==undefined){const i=w.items[+t.dataset.ssopen];if(!i)return;
+    if(!i.ss){pushUndo('Per-set prescription');const c=Math.max(1,+i.sets||1),r=String(numLead(i.reps)??i.reps??'5');i.ss=Array.from({length:c},()=>({r,p:String(numLead(i.pct)??''),l:i.load||''}));i.tm=100;ssSync(i);save();}
+    ui.ssOpen=i.k;render();return;}
+  const [n,act,arg]=t.dataset.ssact.split(':'),i=w.items[+n];if(!i)return;
+  if(act==='close'){ui.ssOpen=null;render();return;}
+  pushUndo('Edited sets');
+  if(act==='pre'){Object.assign(i,ssPreset(arg));}
+  else if(act==='add'){const l=i.ss[i.ss.length-1]||{r:'5',p:''};i.ss.push({r:l.r,p:l.p});i.ssk='';}
+  else if(act==='del'){if(i.ss.length>1){i.ss.splice(+arg,1);i.ssk='';}}
+  else if(act==='off'){delete i.ss;delete i.tm;delete i.ssk;ui.ssOpen=null;}
+  ssSync(i);save();render();
+});
+document.addEventListener('change',ev=>{
+  const a=ev.target.dataset&&ev.target.dataset.ssin;if(!a)return;const w=curW(),p=a.split(':'),i=w&&w.items[+p[0]];if(!i)return;
+  const v=ev.target.value.trim();pushUndo('Edited sets');
+  if(p[1]==='rm'){const x=numLead(v);if(x)S.meta.rm[i.ex]=x;else delete S.meta.rm[i.ex];}
+  else if(p[1]==='tm'){i.tm=numLead(v)||100;}
+  else{const s=i.ss[+p[1]];if(s){s[p[2]]=v;i.ssk='';ssSync(i);}}
+  save();render();
 });
 /* ---------- builder HUD strip ---------- */
 function restSec(v){const t=String(v||'').toLowerCase();let m;
@@ -2327,9 +2380,9 @@ const HUD_GROUPS=[['squat / lunge',['Squat','Lunge / Single-Leg']],['hinge',['Hi
 function hudHtml(w,items){
   let nEx=0,sets=0,sec=0,vol=0,volN=0,rp=[],mv={},blkMin=0;
   items.forEach(i=>{if(isBlk(i)){blkMin+=blockMin(i);return;}const e=exById(i.ex);if(!e)return;nEx++;const n=+i.sets||0;sets+=n;
-    const reps=numLead(i.reps),ld=numLead(i.load)||(i.pct?calcLoad(i.ex,i.pct):null);
+    const x_i=i,x_ss=i.ss;const reps=numLead(i.reps),ld=numLead(i.load)||(i.pct?calcLoad(i.ex,i.pct):null);
     sec+=n*(40+restSec(i.rest));
-    if(n&&reps&&ld){vol+=n*reps*ld;volN++;}
+    if(x_ss){x_ss.forEach(q=>{const l=ssLoad(x_i,q),r=numLead(q.r);if(l&&r){vol+=r*l;volN++;}});}else if(n&&reps&&ld){vol+=n*reps*ld;volN++;}
     const r=numLead(i.rpe);if(r)rp.push(r);
     if(!e.phase&&e.move)mv[e.move]=(mv[e.move]||0)+n;});
   const mins=blkMin?Math.round(blkMin):Math.round(sec/60);
@@ -2383,7 +2436,7 @@ function viewWorkouts(){
           ${i.notesOpen?`<textarea class="bn" data-bf="${n}:notes" placeholder="Block notes: format, cues, e.g. log your top set">${esc(i.notes)}</textarea>`
             :(noteLine?`<div class="npre" data-bnotes="${n}" title="Click to edit notes">${esc(noteLine)}</div>`:'')}</td></tr>${inBlk.length&&!i.collapsed?'<tr class="colhd noprint'+(wcols(w).length?' hx':'')+'" style="--bc:'+col+';--xn:'+wcols(w).length+'"><td><span></span><span></span><span class="l">Exercise</span><span>Sets</span><span>Reps</span><span>Rest</span>'+(wcols(w).length?'<span class="xh">'+wcols(w).map(k=>'<em>'+XF[k].label+(k==='load'?' ('+unit()+')':'')+'</em>').join('')+'</span>':'')+'<span class="l">Note</span><span></span></td></tr>':''}`;
       }
-      const e=exById(i.ex);if(!e)return '';
+      const e=exById(i.ex);if(!e)return '';ssSync(i);
       nEx++;totalSets+=(+i.sets||0);pos++;const autoG=bLet?bLet+pos:'';
       if(hidden)return '';
       num++;
@@ -2393,10 +2446,10 @@ function viewWorkouts(){
       const nmA=esc(e.name);
       const jj=jn.get(n),lh=lastOther(i.ex,w);
       return `<tr class="xr${wcols(w).length?' hx':''}${jj?' jx':''}${jj&&jj.p?' jp':''}${jj&&jj.nx?' jnx':''}" data-ri="${n}" data-dragrow="${n}" data-k="${i.k}" style="--g:${curCol};--xn:${wcols(w).length}"><td class="gc"><span class="grab noprint" data-dragrow="${n}" title="Drag to reorder (drag several ticked ones together)">\u283f</span><input type="checkbox" class="noprint" data-sel="${i.k}" aria-label="Select ${nmA}" ${ui.sel.has(i.k)?'checked':''}></td>
-      <td class="c-num">${num}</td><td class="nm" data-ract="${n}">${lab?`<span class="gb" data-grpedit="${n}" title="Click to change the group label (A1, B2\u2026)" style="--gc:${curCol}">${esc(lab)}</span>`:''}<b data-info="${e.id}:${n}" title="Open exercise details">${nmA}</b>${xsub(e,lh)}</td>
-      <td class="c-sets" data-l="Sets"><input type="number" min="1" inputmode="numeric" enterkeyhint="next" value="${i.sets}" aria-label="Sets for ${nmA}" data-wf="${n}:sets"></td><td class="c-reps" data-l="Reps"><input value="${esc(i.reps)}" aria-label="Reps for ${nmA}" data-wf="${n}:reps"></td>
+      <td class="c-num">${num}</td><td class="nm" data-ract="${n}">${lab?`<span class="gb" data-grpedit="${n}" title="Click to change the group label (A1, B2\u2026)" style="--gc:${curCol}">${esc(lab)}</span>`:''}<b data-info="${e.id}:${n}" title="Open exercise details">${nmA}</b>${xsub(e,lh)}${i.ss?`<button class="sssum" data-ssopen="${n}" title="Edit sets">${esc(ssText(i))}</button>`:''}</td>
+      <td class="c-sets" data-l="Sets"><input type="number" min="1" inputmode="numeric" enterkeyhint="next" value="${i.sets}" ${i.ss?'readonly':''} aria-label="Sets for ${nmA}" data-wf="${n}:sets"></td><td class="c-reps" data-l="Reps"><input value="${esc(i.reps)}" ${i.ss?'readonly':''} aria-label="Reps for ${nmA}" data-wf="${n}:reps"></td>
       <td class="c-rest" data-l="Rest"><input value="${esc(i.rest)}" aria-label="Rest for ${nmA}" data-wf="${n}:rest"></td><td class="c-note"><input value="${esc(i.note)}" placeholder="Add a note" aria-label="Note for ${nmA}" data-wf="${n}:note"></td>${xCells(w,i,n,nmA)}
-      <td class="noprint c-act"><details class="rmore"><summary title="More row actions" aria-label="More row actions">${ic('dots')}</summary><div class="rpop"><button data-swap="${n}:dn" title="Swap for an easier option (regression)">${ic('down')} Swap for easier</button><button data-swap="${n}:up" title="Swap for a harder option (progression)">${ic('up')} Swap for harder</button><button data-altadd="${n}">${ic('plus')} Add progression / regression</button><button data-dup="${n}">${ic('copy')} Duplicate row</button><button data-info="${e.id}:${n}">${ic('info')} Exercise details</button><button data-webc="${e.id}">${ic('web')} Show in web</button><button class="danger" data-rm="${n}" title="Remove from workout (Undo available)">${ic('x')} Remove</button></div></details></td></tr>${sw}${altRows(i,n,e,curCol)}${ui.alt&&ui.alt.k===i.k?altPicker(i,n,e):''}`;}).join('');
+      <td class="noprint c-act"><details class="rmore"><summary title="More row actions" aria-label="More row actions">${ic('dots')}</summary><div class="rpop"><button data-swap="${n}:dn" title="Swap for an easier option (regression)">${ic('down')} Swap for easier</button><button data-swap="${n}:up" title="Swap for a harder option (progression)">${ic('up')} Swap for harder</button><button data-altadd="${n}">${ic('plus')} Add progression / regression</button><button data-ssopen="${n}">${ic('pen')} Per-set prescription</button><button data-dup="${n}">${ic('copy')} Duplicate row</button><button data-info="${e.id}:${n}">${ic('info')} Exercise details</button><button data-webc="${e.id}">${ic('web')} Show in web</button><button class="danger" data-rm="${n}" title="Remove from workout (Undo available)">${ic('x')} Remove</button></div></details></td></tr>${ssRow(i,n,e)}${sw}${altRows(i,n,e,curCol)}${ui.alt&&ui.alt.k===i.k?altPicker(i,n,e):''}`;}).join('');
     const looseHd=(items.length&&!isBlk(items[0]))?'<tr class="colhd loose-hd noprint'+(wcols(w).length?' hx':'')+'" style="--bc:transparent;--xn:'+wcols(w).length+'"><td><span></span><span></span><span class="l">Exercise</span><span>Sets</span><span>Reps</span><span>Rest</span>'+(wcols(w).length?'<span class="xh">'+wcols(w).map(k=>'<em>'+XF[k].label+'</em>').join('')+'</span>':'')+'<span class="l">Note</span><span></span></td></tr>':'';
     const rowsHtml=looseHd+rows+((qb>=0&&!qbh)?qaRow(qb):'');
     const nsel=[...ui.sel].filter(k=>items.some(x=>x.k===k)).length;
@@ -2886,7 +2939,7 @@ function phaseDef(id,it,at){
   return null;
 }
 function defaultsFor(id,it,at){
-  {const bi=blockOf(it,(at==null?it.length:at)-1);if(bi>=0&&it[bi].rx)return Object.assign({},it[bi].rx);}
+  {const bi=blockOf(it,(at==null?it.length:at)-1);if(bi>=0&&it[bi].rx){const q=it[bi].rx;return {sets:q.sets,reps:q.reps,rest:q.rest,x:ssPreset(q.ssk)};}}
   for(let wi=S.workouts.length-1;wi>=0;wi--){const a=S.workouts[wi].items;for(let j=a.length-1;j>=0;j--)if(a[j].ex===id)return {sets:a[j].sets,reps:a[j].reps,rest:a[j].rest,x:xfOf(a[j])};}
   const pd=phaseDef(id,it,at);if(pd)return pd;
   let j=(at==null?it.length:at)-1;if(j>=0&&!isBlk(it[j])&&exById(it[j].ex))return {sets:it[j].sets,reps:it[j].reps,rest:it[j].rest};
@@ -3360,7 +3413,7 @@ document.addEventListener('click',ev=>{const i=ev.target.closest&&ev.target.clos
 /* ---------- phase 3a: prescription columns, 1RM, progression rules ---------- */
 const XF={load:{label:'Load',ph:'e.g. 100'},pct:{label:'% 1RM',ph:'e.g. 80'},rpe:{label:'RPE',ph:'1\u201310'},tempo:{label:'Tempo',ph:'3-1-1-0'}};
 function metaHas(){const m=S.meta;return !!(m&&(m.fav.length||m.recent.length||m.filters.length||Object.keys(m.rm||{}).length||m.unit==='lb'));}
-function xfOf(x){const o={};Object.keys(XF).forEach(k=>{if(x&&x[k])o[k]=x[k];});return o;}
+function xfOf(x){const o={};Object.keys(XF).forEach(k=>{if(x&&x[k])o[k]=x[k];});if(x&&x.ss){o.ss=JSON.parse(JSON.stringify(x.ss));o.tm=x.tm;o.ssk=x.ssk;}return o;}
 const wcols=w=>(w&&Array.isArray(w.cols)?w.cols.filter(c=>XF[c]):[]);
 const unit=()=>S.meta.unit;
 const roundTo=(v,step)=>Math.round(v/step)*step;
@@ -3373,7 +3426,7 @@ function calcLoad(exId,pct){const rm=S.meta.rm[exId],p=numLead(pct);return rm&&p
 function xCells(w,i,n,nm){const c=wcols(w);if(!c.length)return '';
   const cl=c.includes('pct')?calcLoad(i.ex,i.pct):null;
   return `<td class="c-x">${c.map(k=>`<label>${XF[k].label}${k==='load'?' ('+unit()+')':''}<input value="${esc(i[k]||'')}" placeholder="${XF[k].ph}" data-wf="${n}:${k}" aria-label="${XF[k].label} for ${nm}"${k==='tempo'?'':' inputmode="decimal"'}></label>`).join('')}${cl?`<span class="calc" title="From your saved 1RM for this exercise">\u2248 ${fmtNum(cl)} ${unit()}</span>`:''}</td>`;}
-function xText(w,i){const c=wcols(w),p=[];
+function xText(w,i){const c=wcols(w),p=[];if(i.ss){p.push(ssText(i));if(c.includes('rpe')&&i.rpe)p.push('RPE '+i.rpe);if(c.includes('tempo')&&i.tempo)p.push('Tempo '+i.tempo);return p.join(' \u00b7 ');}
   if(c.includes('load')&&i.load)p.push(/[a-z%]/i.test(i.load)?i.load:i.load+' '+unit());
   if(c.includes('pct')&&i.pct){const cl=calcLoad(i.ex,i.pct);p.push('@ '+String(i.pct).replace(/%$/,'')+'%'+(cl&&!i.load?' (\u2248 '+fmtNum(cl)+' '+unit()+')':''));}
   if(c.includes('rpe')&&i.rpe)p.push('RPE '+i.rpe);
@@ -3388,7 +3441,14 @@ document.addEventListener('input',ev=>{if(ev.target.id!=='rm_w'&&ev.target.id!==
 /* progression rules */
 const PG_TYPES={load:'Add load',pct:'Add % of 1RM',reps:'Add reps',sets:'Add sets',rpe:'Raise target RPE',double:'Double progression (reps, then load)',deload:'Deload week'};
 function pgDefaults(){return {type:'load',amt:unit()==='lb'?5:2.5,mode:'abs',bottom:8,top:12,inc:unit()==='lb'?5:2.5,setsPct:60,loadPct:10,scope:'all',week:false};}
-function progressItem(src,r){
+function ssProgress(x,r){
+  const y=JSON.parse(JSON.stringify(x)),nxt={'531w1':'531w2','531w2':'531w3','531w3':'531d','531d':'531w1'}[y.ssk];
+  if(r.type==='deload'){y.ss.forEach(q=>{const p=numLead(q.p);if(p)q.p=String(Math.round(p*(1-(+r.loadPct||10)/100)*2)/2);q.l='';});y.ssk='';}
+  else if(nxt)Object.assign(y,ssPreset(nxt));
+  else y.ss.forEach(q=>{const p=numLead(q.p),l=numLead(q.l);if(p)q.p=String(p+2.5);if(l!=null)q.l=String(l+loadStep());});
+  ssSync(y);return y;
+}
+function progressItem(src,r){if(src&&src.ss)return ssProgress(src,r);
   const o=JSON.parse(JSON.stringify(src));const a=+r.amt||0;
   if(r.type==='load'){const n=numLead(o.load);if(n!=null){const v=r.mode==='pct'?roundTo(n*(1+a/100),loadStep()):n+a;o.load=setLead(o.load,v);}}
   else if(r.type==='pct'){const n=numLead(o.pct);if(n!=null)o.pct=setLead(o.pct,Math.max(0,n+a));}
@@ -3504,7 +3564,7 @@ function sesBuild(w){
     const reps=plainReps(i.reps)?String(numLead(i.reps)):'';
     const lg=lastLogged(i.ex);
     out.push({ex:i.ex,name:e.name,label:(i.grp||'').trim().toUpperCase()||(blk?blockLetter(bn)+pos:''),blk,rx:{sets:n,reps:String(i.reps||''),rest:String(i.rest||''),text:rxText(w,i),note:i.note||''},alts:altsOf(i).map(a=>({name:exById(a.ex).name,rel:altRel(i.ex,a.ex),reps:a.reps||'',note:a.note||''})),last:lg?lg.text+' ('+lg.when+')':'',
-      sets:Array.from({length:n},()=>({w:wt!=null?fmtNum(wt):(prev!=null?fmtNum(prev):''),r:reps,rpe:'',done:false}))});});
+      sets:i.ss?i.ss.map(q=>{const l=ssLoad(i,q),r=numLead(q.r);return {w:l!=null?fmtNum(l):'',r:r!=null?String(r):'',rpe:'',done:false};}):Array.from({length:n},()=>({w:wt!=null?fmtNum(wt):(prev!=null?fmtNum(prev):''),r:reps,rpe:'',done:false}))});});
   return out;
 }
 function sesStart(wid){
