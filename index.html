@@ -1844,6 +1844,7 @@ function viewLibrary(){
   const linked=new Set();S.exercises.forEach(e=>{if(e.prog.length)linked.add(e.id);e.prog.forEach(p=>linked.add(p));});
   const ATTN={links:['No progression links',e=>!linked.has(e.id)],move:['No movement pattern',e=>!e.move&&!e.phase],cues:['No cues',e=>!e.cues]};
   const qc=qctx();
+  if(!ui.showInit){ui.showInit=1;if(ui.show==='all'&&!ui.q){if(qc.fav.size)ui.show='fav';else if(qc.rec.size)ui.show='recent';}}
   const base=S.exercises.filter(e=>(ui.show==='all'||(ui.show==='fav'?qc.fav.has(e.id):ui.show==='recent'?qc.rec.has(e.id):(ui.show==='warm'?!!e.phase:!e.phase)))&&(ui.by!=='phase'||e.phase)&&(!ui.attn||ATTN[ui.attn][1](e)));
   let list=base.filter(e=>(sel==='all'||(sel==='none'?isNone(e):M.has(e,sel)))&&
     (!q||(e.name+' '+e.pattern+' '+e.move+' '+e.equipment+' '+(e.variations||[]).join(' ')).toLowerCase().includes(q)));
@@ -2169,7 +2170,9 @@ function hudHtml(w,items){
 }
 function viewWorkouts(){
   const w=curW();if(w)ui.wid=w.id;
-  const sel=`<select id="wsel" style="max-width:260px">${S.workouts.map(x=>`<option value="${x.id}" ${w&&x.id===w.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`;
+  const pgm=progWorkoutMap(),opt=x=>`<option value="${x.id}" ${w&&x.id===w.id?'selected':''}>${esc(x.name)}</option>`;
+  const pgNames=[...new Set(pgm.values())];
+  const sel=`<select id="wsel" style="max-width:260px">${S.workouts.filter(x=>!pgm.has(x.id)).map(opt).join('')}${pgNames.map(n=>`<optgroup label="${esc(n)} (program weeks)">${S.workouts.filter(x=>pgm.get(x.id)===n).map(opt).join('')}</optgroup>`).join('')}</select>`;
   let main='<div class="bar"><button class="pri" data-wnew>+ New workout</button></div><div class="empty">Create a workout to start.</div>';
   if(w){
     const items=wItems(w);
@@ -2843,6 +2846,19 @@ function wkStats(wid){const w=S.workouts.find(x=>x.id===wid);if(!w)return null;l
   w.items.forEach(i=>{if(isBlk(i)){min+=blockMin(i);return;}const e=exById(i.ex);if(!e)return;ex++;const n=+i.sets||0;sets+=n;
     if(!e.phase){mv[e.move||'Unassigned']=(mv[e.move||'Unassigned']||0)+n;const t=e.traits[0]||'none';tr[t]=(tr[t]||0)+n;}});
   return {w,ex,sets,min,mv,tr};}
+function weekEmpty(key){
+  const prev=S.plan[addD(key,-7)],hasPrev=prev&&prev.some(d=>d.length);
+  return `<div class="loose noprint" style="margin-bottom:12px"><span><b>This week is empty.</b> Start from last week, or lay out several weeks in a program.</span><span style="display:flex;gap:8px">${hasPrev?'<button data-wkprev>Copy last week</button>':''}<button data-wkprog>Plan a program</button></span></div>`;
+}
+document.addEventListener('click',ev=>{
+  const c=ev.target.closest('[data-wkprev]');
+  if(c){const key=ui.wk.start,src=S.plan[addD(key,-7)];if(!src)return;pushUndo('Copied last week');S.plan[key]=src.map(d=>d.slice());save();render();return;}
+  if(ev.target.closest('[data-wkprog]')){ui.tab='programs';render();return;}
+  const q=ev.target.closest('[data-prq]');
+  if(q){const n=progDefault(),w4=q.dataset.prq==='4';n.name=w4?'4-week block':'8-week block';
+    if(w4)n.phases=[Object.assign(n.phases[0],{name:'Build',weeks:3}),Object.assign(n.phases[2],{name:'Deload',weeks:1})];
+    pushUndo('Created program');progList().push(n);ui.prid=n.id;save();render();}
+});
 function viewWeek(){
   const key=ui.wk.start,days=wkDays(key),end=addD(key,6);
   const fmt=t=>parseD(t).toLocaleDateString(undefined,{month:'short',day:'numeric'});
@@ -2861,7 +2877,7 @@ function viewWeek(){
   const missing=tot.n?major.filter(m=>!tot.mv[m.id]).map(m=>m.id):[];
   return `<div class="wkwrap"><div class="bar noprint"><button data-wk="prev">\u2039</button><b class="wktitle">Week of ${fmt(key)} \u2013 ${fmt(end)}</b><button data-wk="next">\u203a</button><button data-wk="today">This week</button><span class="sp"></span>
       <button data-wk="copy" title="Copy this week's plan to next week">Copy to next week</button><button data-wk="copyp" title="Copy to next week and apply a progression rule to new copies of each workout">Copy and progress…</button><button class="danger" data-wk="clear">Clear week</button></div>
-    ${progBanner(key)}<div class="wkgrid">${cols}</div>
+    ${progBanner(key)}${tot.n?'':weekEmpty(key)}<div class="wkgrid">${cols}</div>
     <div class="wksum"><div class="wkcard"><div class="sec-h" style="margin-top:0">This week</div>
         <div class="wkbig"><div><b>${tot.n}</b><span>workouts</span></div><div><b>${tot.ex}</b><span>exercises</span></div><div><b>${tot.sets}</b><span>sets</span></div><div><b>${tot.min?Math.round(tot.min):'\u2014'}</b><span>block min</span></div></div>
         ${missing.length?`<div class="meta" style="margin-top:12px">Not trained this week: ${missing.map(m=>`<span class="chip" style="--c:#888">${esc(m)}</span>`).join('')}</div>`:''}</div>
@@ -2891,6 +2907,13 @@ function wkAdd(di,val){
 
 /* ---------- multi-week programs ---------- */
 const PH_COL=['#c9a24a','#4aa3c9','#c96a4a','#6ac98a','#a06ac9','#c94a8a'];
+function progWorkoutMap(){
+  const m=new Map();
+  (S.programs||[]).forEach(p=>{const ws=progWeeks(p),seen=new Set(),base=new Set();
+    ws.forEach(w=>{if(!seen.has(w.pi)){seen.add(w.pi);(S.plan[w.key]||[]).forEach(d=>d.forEach(id=>base.add(id)));}});
+    ws.forEach(w=>(S.plan[w.key]||[]).forEach(d=>d.forEach(id=>{if(!base.has(id)&&!m.has(id))m.set(id,p.name);})));});
+  return m;
+}
 function progDefault(){const ph=(name,weeks,i)=>({id:uid('ph_'),name,weeks,color:PH_COL[i]});
   return {id:uid('pr_'),prog:true,name:'New program',start:mondayOf(new Date()),phases:[ph('Accumulation',4,0),ph('Intensification',3,1),ph('Deload',1,2)]};}
 const progList=()=>S.programs||(S.programs=[]);
@@ -2902,7 +2925,7 @@ function progBanner(key){for(const p of progList()){const ws=progWeeks(p),w=ws.f
   return '';}
 function viewPrograms(){
   const L=progList();
-  if(!L.length)return `<div class="wkwrap"><div class="empty" style="padding:40px;text-align:center"><p style="margin-bottom:14px">A program lays several weeks out in phases (for example accumulation, intensification, deload) on top of the Week planner.</p><button class="pri" data-pr="new">Create a program</button></div></div>`;
+  if(!L.length)return `<div class="wkwrap"><div class="empty" style="padding:40px;text-align:center"><p style="margin-bottom:14px">A program lays several weeks out in phases (for example accumulation, intensification, deload) on top of the Week planner.</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button data-prq="4">4-week block (3 build + deload)</button><button data-prq="8">8-week block (4 + 3 + deload)</button><button class="pri" data-pr="new">Create a program</button></div><p class="meta" style="margin-top:14px">Plan week 1 of a phase in the Week tab, then use <b>Build weeks</b> to fill the rest with progression.</p></div></div>`;
   const p=curProg(),ws=progWeeks(p),today=mondayOf(new Date());
   const st=ws.map(w=>weekLoad(w.key)),mx=Math.max(1,...st.map(s=>s.sets));
   const fmt=t=>parseD(t).toLocaleDateString(undefined,{month:'short',day:'numeric'});
