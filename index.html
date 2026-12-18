@@ -743,6 +743,13 @@ html.touch body #wzone tr.xr td.c-reps input{padding-left:2px!important;padding-
 .gm p{margin:8px 0;font-size:13px;line-height:1.5}
 td.swap .sgp{display:inline-flex;gap:0;margin:0 6px 4px 0}
 td.swap .sgp button+button{font-size:11px;color:var(--gold)}
+.sbf>summary{cursor:pointer;margin:10px 0;padding:8px 10px;border:1px solid var(--rule);border-radius:4px;font-size:12px;color:var(--muted)}
+html body #wzone tr.xr td.nm .xsub{white-space:normal;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+@media (min-width:901px){@container (max-width:980px){
+  html body #wzone .bh1 .bsum,html body #wzone .bh1 .bl{font-size:0;letter-spacing:0}
+  html body #wzone .bh1 .bsum{display:none}
+  html body #wzone .bh1,html body #wzone .bh1 .bopts{gap:6px}
+}}
 .bh1{align-items:center!important;padding-bottom:18px}
 button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 html.touch #wzone tr.xr td button{min-width:40px;min-height:40px}
@@ -1998,20 +2005,21 @@ function sbPanel(){
   const f=ui.sb,tab=ui.sbTab||'ex';
   const top=`<div class="sbseg sbtabs"><button data-sbtab="ex" class="${tab==='ex'?'on':''}">Exercises</button><button data-sbtab="tpl" class="${tab==='tpl'?'on':''}">Templates (${(S.templates||[]).length})</button></div>`;
   if(tab==='tpl')return `<aside class="exsb noprint ${ui.sbOpen?'open':''}"><button class="sbclose" data-sbclose>Done</button>${top}${tplPanel()}</aside>`;
-  return `<aside class="exsb noprint ${ui.sbOpen?'open':''}"><button class="sbclose" data-sbclose>Done</button>${top}<div class="sbh"><b>Exercise database</b><span><button data-newsb title="Create a new exercise and add it to this workout">+ New</button><button data-sbclear title="Reset filters">Reset</button></span></div>
+  return `<aside class="exsb noprint ${ui.sbOpen?'open':''}"><button class="sbclose" data-sbclose>Done</button>${top}<div class="sbh"><b>Exercise database</b><span><button data-newsb title="Create a new exercise and add it to this workout">+ New</button><button data-sbclear title="Clear all filters">Clear filters</button></span></div>
     <div class="meta addto">Adding to: <b>${esc(addTarget())}</b></div>
     <input type="search" id="sbq" placeholder="Search name, movement, equipment…" value="${esc(f.q)}">
     <div class="sblists">${[['','All'],['fav','★ Favs '+S.meta.fav.length],['recent','Recent']].map(([k,l])=>`<button data-sblist="${k}" class="${(f.list||'')===k?'on':''}">${l}</button>`).join('')}</div>
     <div class="sbsaved">${S.meta.filters.map((x,i)=>`<span class="chip tog" style="--c:#c9a66b" data-sbfilt="${i}" title="Apply this saved filter">${esc(x.name)}<span class="x" data-sbfdel="${i}" title="Delete saved filter">✕</span></span>`).join('')}<button class="sbfs" data-sbfsave title="Save the current filters under a name">+ Save filter</button></div>
-    <div class="sec-h" style="margin:10px 0 4px">Organize by</div>
+    <details class="sbf" ${ui.sbFilt?'open':''}><summary>Filters and sorting${['traits','move','kind','lmin','lmax'].some(k=>String(f[k])!==String(sbDefaults()[k]))?' \u00b7 on':''}</summary><div class="sec-h" style="margin:10px 0 4px">Organize by</div>
     <div class="sbseg">${[['trait','Trait'],['move','Movement'],['level','Level'],['none','A–Z']].map(([k,l])=>`<button data-sbby="${k}" class="${f.by===k?'on':''}">${l}</button>`).join('')}</div>
     <div class="sec-h" style="margin:10px 0 4px">Filter by trait <span class="sbmode"><button data-sbmode="any" class="${f.mode==='any'?'on':''}">any</button><button data-sbmode="all" class="${f.mode==='all'?'on':''}">all</button></span></div>
     <div>${S.traits.map(t=>`<span class="chip tog ${f.traits.includes(t.id)?'on':''}" style="--c:${t.color}" data-sbtrait="${t.id}">${esc(t.name)}</span>`).join('')}</div>
     <div class="sbsel"><select id="sbmove"><option value="">Any movement pattern</option>${MOVES.map(m=>`<option ${f.move===m.id?'selected':''}>${esc(m.name)}</option>`).join('')}</select>
     <select id="sbkind"><option value="">Warm-up + training</option><option value="train" ${f.kind==='train'?'selected':''}>Training only</option><option value="warm" ${f.kind==='warm'?'selected':''}>Warm-up drills</option></select>
     <div class="sbrange">Level <select id="sblmin">${[1,2,3,4,5].map(n=>`<option ${f.lmin===n?'selected':''}>${n}</option>`).join('')}</select> to <select id="sblmax">${[1,2,3,4,5].map(n=>`<option ${f.lmax===n?'selected':''}>${n}</option>`).join('')}</select></div></div>
-    <div id="sblist">${sbList()}</div></aside>`;
+    </details><div id="sblist">${sbList()}</div></aside>`;
 }
+document.addEventListener('toggle',ev=>{if(ev.target.classList&&ev.target.classList.contains('sbf'))ui.sbFilt=ev.target.open;},true);
 function sbRefresh(){const el=$('#sblist');if(el)el.innerHTML=sbList();}
 /* ----- workout blocks, grouping and ordering (v2: colours, active block, formats, pointer drag) ----- */
 const newK=()=>uid('k_');
@@ -2250,7 +2258,7 @@ function guideDraw(){
   const w=curW(),sel=new Set((w&&w.methods)||[]),cat=ui.gcat||'split',g=GUIDE.find(x=>x[0]===cat)||GUIDE[0];
   $('#modalHost').innerHTML=`<div class="ov"><div class="modal" style="max-width:820px"><h2>Programming guide</h2><p class="meta">Starting points, not rules. Select methods to pin them to this workout, or add their blocks.</p>
   <div class="seg gseg">${GUIDE.map(x=>`<button data-gcat="${x[0]}" class="${x[0]===g[0]?'on':''}">${x[1]}</button>`).join('')}</div>
-  ${g[2].map(m=>`<details class="gm" ${sel.has(m.id)?'open':''}><summary><b>${esc(m.name)}</b><span class="meta">${esc(m.when)}</span></summary><p><b>Structure:</b> ${esc(m.week)}</p><p><b>Prescription:</b> ${esc(m.rx)}</p><p><b>Blocks:</b> ${m.blocks.map(b=>esc(b.title)+' '+b.rx.sets+'\u00d7'+esc(b.rx.reps)).join(' \u00b7 ')}</p><div class="bar"><button data-guse="${m.id}" class="${sel.has(m.id)?'':'pri'}">${sel.has(m.id)?'Unselect':'Select'}</button><button data-gadd="${m.id}">Add blocks to workout</button></div></details>`).join('')}
+  ${g[2].map(m=>`<details class="gm" ${sel.has(m.id)?'open':''}><summary><b>${esc(m.name)}</b><span class="meta">${esc(m.when)}</span></summary><p><b>Structure:</b> ${esc(m.week)}</p><p><b>Prescription:</b> ${esc(m.rx)}</p><p><b>Blocks:</b> ${m.blocks.map(b=>esc(b.title)+' '+b.rx.sets+'\u00d7'+esc(b.rx.reps)).join(' \u00b7 ')}</p><div class="bar"><button data-gmake="${m.id}" class="pri">Create workout</button><button data-gtpl="${m.id}">Save as templates</button><button data-guse="${m.id}" class="">${sel.has(m.id)?'Unselect':'Select'}</button><button data-gadd="${m.id}">Add blocks to workout</button></div></details>`).join('')}
   <p class="meta">Sources: ${GUIDE_SRC.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join(' \u00b7 ')}</p>
   <div class="foot"><button data-gclose>Done</button></div></div></div>`;
 }
@@ -2268,6 +2276,46 @@ document.addEventListener('click',ev=>{
   if(d.gadd){const m=gById(d.gadd);if(!m)return;pushUndo('Added '+m.name+' blocks');let last;
     m.blocks.forEach(b=>{const n=mkBlock(w.items,b.title);n.rx=b.rx;n.notes=b.rx.sets+'\u00d7'+b.rx.reps+', rest '+b.rx.rest+(b.notes?'. '+b.notes:'');w.items.push(n);last=n;if(!ui.gfirst)ui.gfirst=n.k;});
     w.methods=[...new Set([...(w.methods||[]),m.id])];ui.activeBlock=ui.gfirst||last.k;ui.gfirst=null;closeModal();save();render();toast(m.name+' blocks added',false);}
+});
+/* ---------- guide: build real workouts and templates from a method ---------- */
+const SL={jump:['Jump / Landing',/box jump|countermovement|broad|hurdle/i],pogo:['Jump / Landing',/pogo|snap|jump rope|ankle/i],depth:['Jump / Landing',/depth|drop|reactive|bound/i],
+  squat:['Squat',/back squat|front squat|goblet squat|box squat/i],hinge:['Hinge',/trap bar deadlift|romanian deadlift|deadlift/i],single:['Lunge / Single-Leg',/split squat|reverse lunge|step-up/i],
+  hpush:['Horizontal Push',/bench press|dumbbell press/i],vpush:['Vertical Push',/overhead press|push press|shoulder press/i],hpull:['Horizontal Pull',/row/i],vpull:['Vertical Pull',/pull-up|chin-up|pulldown/i],
+  trunk:['Core / Trunk',/plank|dead bug|rollout|leg raise/i],anti:['Rotation / Anti-Rotation',/pallof|woodchop|landmine rotation/i],iso:['Accessory / Isolation',/nordic|curl|raise|face pull/i],
+  oly:['Olympic / Triple Extension',/clean|snatch|jerk|swing/i],throw:[null,/throw|slam|toss|chest pass/i],
+  drill:['Sprint & Change of Direction',/wall|march|skip|dribble|wicket|[ab]-drill|a-skip/i],accel:['Sprint & Change of Direction',/accel|falling|start|sled|sprint/i],fly:['Sprint & Change of Direction',/^(?!.*(backpedal|react)).*(fly|sprint|stride)/i],
+  decel:[null,/decel|snap.?down|stick|landing/i],cod:['Sprint & Change of Direction',/5-10-5|l-drill|t-test|shuffle|cut|shuttle/i],react:['Sprint & Change of Direction',/mirror|react|tag|chase|cue/i]};
+const SLOTS={total:[['jump','throw'],['squat','hpush','hinge','hpull'],['single','vpull','trunk']],ul:[['squat'],['hinge','single'],['iso','trunk']],ppl:[['hpush','vpush'],['iso','iso']],
+  linear:[['squat','hpush','hpull']],dup:[['squat','hpush'],['hinge','hpull'],['jump','throw']],block:[['squat','hpush','hpull'],['single','iso','trunk']],conj:[['squat'],['hinge'],['iso','hpull','trunk']],
+  wave:[['squat'],['squat']],'531':[['squat'],['squat']],max:[['squat','hinge','hpush']],hyp:[['squat','hpush','hpull'],['iso','iso','iso']],pow:[['oly','jump','throw']],
+  contrast:[['squat','jump']],french:[['squat','jump','oly','depth']],tri:[['squat','hpush']],accel:[['drill','drill'],['accel']],maxv:[['drill','drill'],['fly']],agil:[['decel'],['cod','cod'],['react']],plyo:[['pogo'],['jump','jump'],['depth']]};
+function pickEx(slot,used,level){
+  const def=SL[slot];if(!def)return null;const[mv,re]=def,c=qctx();let best=null,bs=-1e9;
+  for(const e of S.exercises){
+    if(used.has(e.id)||e.phase)continue;const hit=re.test(e.name);
+    if(mv?e.move!==mv:!hit)continue;
+    const s=(hit?10:0)+(c.fav.has(e.id)?5:0)+(c.rec.has(e.id)?3:0)+(c.lk.has(e.id)?1:0)-Math.abs((+e.level||3)-level)*2-e.name.length/100;
+    if(s>bs){bs=s;best=e;}
+  }
+  return best;
+}
+function guideBuild(m){
+  const used=new Set(),items=[],field=/^(accel|maxv|agil|plyo)$/.test(m.id);
+  const add=(title,rx,notes,exs)=>{const b=mkBlock(items,title);b.rx=rx;b.notes=notes||'';items.push(b);exs.forEach(e=>items.push({k:newK(),ex:e.id,sets:rx.sets,reps:rx.reps,rest:rx.rest,note:'',grp:''}));};
+  const warm=[];const ph=new Set();for(const e of S.exercises){if(e.phase&&!ph.has(e.phase)){ph.add(e.phase);warm.push(e);if(warm.length===(field?4:3))break;}}
+  if(warm.length)add('Warm-up',{sets:2,reps:'8',rest:'30s'},'',warm);
+  m.blocks.forEach((b,i)=>{const ex=[];((SLOTS[m.id]||[])[i]||[]).forEach(sl=>{const e=pickEx(sl,used,field?2:3);if(e){used.add(e.id);ex.push(e);}});
+    add(b.title,b.rx,b.notes,ex);});
+  return items;
+}
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest('[data-gmake],[data-gtpl]');if(!t)return;const d=t.dataset,m=gById(d.gmake||d.gtpl);if(!m)return;
+  const items=guideBuild(m);
+  if(d.gmake){pushUndo('Created '+m.name+' workout');const w={id:uid('w_'),name:m.name,items,methods:[m.id]};S.workouts.push(w);ui.wid=w.id;ui.activeBlock=null;ui.tab='workouts';closeModal();save();render();toast('Workout created. Check the exercise choices.',false);return;}
+  pushUndo('Saved '+m.name+' templates');let n=0;S.templates=S.templates||[];
+  items.forEach((b,i)=>{if(!isBlk(b)||b.title==='Warm-up')return;const ex=items.slice(i+1,blockEnd(items,i));if(!ex.length)return;
+    S.templates.push({id:uid('tp_'),tpl:true,name:m.name+': '+b.title,blk:{title:b.title,time:'',notes:b.notes,fmt:'',rounds:'',interval:'',color:b.color||''},items:ex.map(x=>({ex:x.ex,sets:x.sets,reps:x.reps,rest:x.rest,note:'',grp:''})),made:Date.now()});n++;});
+  save();render();guideDraw();toast(n+' template'+(n===1?'':'s')+' saved to the Templates tab',false);
 });
 /* ---------- builder HUD strip ---------- */
 function restSec(v){const t=String(v||'').toLowerCase();let m;
@@ -2352,7 +2400,7 @@ function viewWorkouts(){
     const looseHd=(items.length&&!isBlk(items[0]))?'<tr class="colhd loose-hd noprint'+(wcols(w).length?' hx':'')+'" style="--bc:transparent;--xn:'+wcols(w).length+'"><td><span></span><span></span><span class="l">Exercise</span><span>Sets</span><span>Reps</span><span>Rest</span>'+(wcols(w).length?'<span class="xh">'+wcols(w).map(k=>'<em>'+XF[k].label+'</em>').join('')+'</span>':'')+'<span class="l">Note</span><span></span></td></tr>':'';
     const rowsHtml=looseHd+rows+((qb>=0&&!qbh)?qaRow(qb):'');
     const nsel=[...ui.sel].filter(k=>items.some(x=>x.k===k)).length;
-    main=`${hudHtml(w,items)}${looseBanner(items)}<div class="wtop noprint"><div class="wtl">${sel}<button data-wnew class="ibtn" title="New workout" aria-label="New workout">+</button><input id="wname" class="wt" value="${esc(w.name)}"></div><div class="wact"><button data-focus class="${ui.focus?'on':''}" title="Hide the exercise list for more room ( \\ )">${ui.focus?'Show list':'Focus'}</button><button class="pri" data-ses="start:${w.id}" title="Run this workout on the gym floor with timers and logging">▶ ${sesSaved()&&sesSaved().wid===w.id?'Resume':'Start'}</button></div></div><div class="wtools noprint"><span class="wtl2"><button data-bnew>+ Block</button><button data-bgroup ${nsel?'':'disabled'}>Group ${nsel||''} into a block</button><details class="hint"><summary title="How the builder works">?</summary><div class="hintpop"><b>How it works</b><p>Tick exercises, then <i>Group into a block</i>. Labels follow the block automatically (A1, A2 in the first block, B1, B2 in the second); click a label to change it.</p><p>Drag any exercise to reorder it. Drop it on a block header to join that block, or on the dashed strip at the bottom to start a new one.</p><p>Click a block to make it the target for <b>+</b> in the sidebar. Ctrl+Z undoes the last change.</p><p><b>Icons:</b> ☆ save block as template · ✎ notes · ▾ collapse · ⧉ duplicate · ↑ ↓ move or swap · ✕ remove. On iPad, drag from the ⠿ handle to reorder.</p></div></details><span class="meta wthint">Tick to group · drag to reorder · click a block to add into it</span></span><span class="wtr"><button data-guide title="Training methods and how to structure them">Guide</button>${colsMenu(w)}<button data-pgopen title="Progress this workout by a rule">Progress…</button><button data-wprint>Print</button><details class="wmore"><summary title="More">⋯</summary><div class="wpop"><button data-wdup>Duplicate workout</button><button data-copyfrom>Insert blocks from another workout…</button><button data-keys>Keyboard shortcuts</button><button class="danger" data-wdel>Delete workout</button></div></details></span></div>
+    main=`${hudHtml(w,items)}${looseBanner(items)}<div class="wtop noprint"><div class="wtl">${sel}<button data-wnew class="ibtn" title="New workout" aria-label="New workout">+</button><input id="wname" class="wt" value="${esc(w.name)}"></div><div class="wact"><button data-focus class="${ui.focus?'on':''}" title="Hide the exercise list for more room ( \\ )">${ui.focus?'Show list':'Focus'}</button><button class="pri" data-ses="start:${w.id}" title="Run this workout on the gym floor with timers and logging">▶ ${sesSaved()&&sesSaved().wid===w.id?'Resume':'Start'}</button></div></div><div class="wtools noprint"><span class="wtl2"><button data-bnew>+ Block</button><button data-bgroup ${nsel?'':'disabled'}>Group ${nsel||''} into a block</button><details class="hint"><summary title="How the builder works">?</summary><div class="hintpop"><b>How it works</b><p>Tick exercises, then <i>Group into a block</i>. Labels follow the block automatically (A1, A2 in the first block, B1, B2 in the second); click a label to change it.</p><p>Drag any exercise to reorder it. Drop it on a block header to join that block, or on the dashed strip at the bottom to start a new one.</p><p>Click a block to make it the target for <b>+</b> in the sidebar. Ctrl+Z undoes the last change.</p><p><b>Icons:</b> ☆ save block as template · ✎ notes · ▾ collapse · ⧉ duplicate · ↑ ↓ move or swap · ✕ remove. On iPad, drag from the ⠿ handle to reorder.</p></div></details><span class="meta wthint">Tick to group · drag to reorder · click a block to add into it</span></span><span class="wtr"><button data-guide title="Training methods and how to structure them">Guide</button>${colsMenu(w)}<button data-pgopen title="Make a progressed copy of this workout using a rule">Auto-progress…</button><button data-wprint>Print</button><details class="wmore"><summary title="More">⋯</summary><div class="wpop"><button data-wdup>Duplicate workout</button><button data-copyfrom>Insert blocks from another workout…</button><button data-keys>Keyboard shortcuts</button><button class="danger" data-wdel>Delete workout</button></div></details></span></div>
       ${methodStrip(w)}${nsel?`<div class="bar noprint bulk"><b>${nsel} selected</b><label>Sets<input id="bk_sets" type="number" min="1"></label><label>Reps<input id="bk_reps"></label><label>Rest<input id="bk_rest"></label><button data-bulkapply>Apply</button><button data-bulkp="reps">+1 rep</button><button data-bulkp="sets">+1 set</button><button data-bulkdup>Duplicate</button><button class="danger" data-bulkdel>Remove</button><button data-bulkclear>Clear</button></div>`:''}
       <div id="wzone" class="wzone">${items.length?`<table><tbody>${rowsHtml}<tr class="newzone noprint"><td colspan="9">Drop an exercise here to start a new block</td></tr></tbody></table>`:`<div class="emptycard"><div class="eic">＋</div><b>This workout is empty</b><p>Add exercises from the sidebar, start a block, or reuse one you saved.</p><div class="ebtn"><button class="pri" data-bnew>+ Add a block</button><button data-sbtab="tpl">Start from a template${(S.templates||[]).length?' ('+S.templates.length+')':''}</button></div></div>`}</div>
       <div class="meta" style="margin:10px 0">Trait coverage (primary): ${Object.keys(cov).map(k=>chip(trById(k)).replace('</span>',` ×${cov[k]}</span>`)).join('')||'—'}</div>`;
@@ -3582,7 +3630,7 @@ document.addEventListener('click',ev=>{
   else if(d.tadd!==undefined){S.traits.push({id:uid('t_'),name:'New trait',color:'#'+Math.floor(Math.random()*0x888888+0x444444).toString(16).padStart(6,'0')});save();render();}
   else if(d.tdel){const tr=trById(d.tdel);if(confirm(`Drop "${tr.name}"? Exercises keep existing but lose this tag.`)){S.traits=S.traits.filter(x=>x.id!==d.tdel);S.exercises.forEach(e=>e.traits=e.traits.filter(x=>x!==d.tdel));if(ui.sel.trait===d.tdel)ui.sel.trait='all';save();render();}}
   else if(d.wsel){ui.wid=d.wsel;ui.swap=null;render();}
-  else if(d.wnew!==undefined){const w={id:uid('w_'),name:'New workout',items:[]};S.workouts.push(w);ui.wid=w.id;save();render();}
+  else if(d.wnew!==undefined){const w={id:uid('w_'),name:'New workout',items:[]};S.workouts.push(w);ui.wid=w.id;save();render();const nm=document.getElementById('wname');if(nm){nm.focus();nm.select();}}
   else if(d.wdup!==undefined){const w=curW(),c=JSON.parse(JSON.stringify(w));c.id=uid('w_');c.name+=' (copy)';S.workouts.push(c);ui.wid=c.id;save();render();}
   else if(d.wdel!==undefined){const w=curW();{pushUndo('Deleted workout "'+w.name+'"');S.workouts=S.workouts.filter(x=>x!==w);ui.wid=null;save();render();}}
   else if(d.wprint!==undefined)showPrintDialog();
